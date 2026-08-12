@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body { 
+        background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(23, 23, 23, 0.95)), url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); 
+    }
+    .report-card {
+        background: rgba(23, 23, 23, 0.75);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .report-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(20, 184, 166, 0.25);
+        border-color: rgba(20, 184, 166, 0.4);
+    }
+    .score-circle-mini {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: rgba(20, 184, 166, 0.1);
+        border: 2px solid var(--accent-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        color: var(--accent-color);
+    }
+</style>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('freelancer_dashboard') }}">Freelancer Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Career Intelligence</li>
+    </ol>
+</nav>
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="font-outfit text-white mb-1"><i class="bi bi-graph-up-arrow me-2" style="color: var(--accent-color);"></i> Career Intelligence</h2>
+        <p class="text-muted mb-0">Evaluate your skill alignments, practice custom generated interview questions, and view career summaries across all your applications.</p>
+    </div>
+</div>
+
+{% if applications %}
+<div class="row g-4 mb-5">
+    {% for app in applications %}
+    <div class="col-md-6 col-lg-4">
+        <div class="report-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex align-items-start justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="score-circle-mini">
+                            {% if app['overall_score'] %}
+                                {{ app['overall_score'] }}%
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h5 class="text-white font-poppins mb-0 text-truncate" style="max-width: 170px;">{{ app['job_title'] }}</h5>
+                            <span class="text-muted small"><i class="bi bi-building me-1"></i> {{ app['company_name'] }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        {% if app['status'] == 'Shortlisted' %}
+                            <span class="badge bg-warning text-dark font-poppins" style="box-shadow: 0 0 10px rgba(251, 191, 36, 0.3);">Shortlisted</span>
+                        {% elif app['status'] == 'Application Rejected' %}
+                            <span class="badge bg-danger text-white font-poppins">Rejected</span>
+                        {% else %}
+                            <span class="badge bg-info text-dark font-poppins">Applied</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <p class="text-light small mb-3">
+                    Applied on: <strong class="text-white">{{ app['created_at'].split(' ')[0] if app['created_at'] else 'N/A' }}</strong>
+                </p>
+                
+                <hr style="border-color: rgba(255, 255, 255, 0.08);">
+                
+                <p class="text-muted small mb-4" style="line-height: 1.5;">
+                    Gain deep career analytics, tailored learning roadmaps, customizable simulated what-if skill adjustments, and recruiter-ready insights for this role.
+                </p>
+            </div>
+            
+            <div>
+                <a href="{{ url_for('career_intelligence_report', application_id=app['id']) }}" class="btn btn-primary w-100" style="background-color: var(--accent-color); border: none;">
+                    <i class="bi bi-file-earmark-bar-graph me-1"></i> View Report
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card p-5 text-center shadow-lg" style="background: rgba(23, 23, 23, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; margin-bottom: 50px;">
+    <h1 class="display-1 text-muted mb-4"><i class="bi bi-journal-text"></i></h1>
+    <h3 class="font-poppins text-white mb-3">No Reports Available</h3>
+    <p class="text-light mb-4" style="max-width: 600px; margin: 0 auto;">You have not applied to any job roles yet. Once you submit your application and complete the initial AI Screening process, your comprehensive Career Intelligence Report will be generated here.</p>
+    <a href="{{ url_for('freelancer_dashboard') }}" class="btn btn-primary" style="background-color: var(--accent-color); border: none; padding: 10px 24px;">Browse Available Jobs</a>
+</div>
+{% endif %}
+{% endblock %}

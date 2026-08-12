@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.py[cod]
+uploads/
+app_py_log.json
+app_py_route.json
+step425.json
+*.db

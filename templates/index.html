@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+
+{% block main_container %}
+<div class="container-fluid p-0">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container position-absolute top-0 start-50 translate-middle-x mt-3" style="z-index: 9999;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show shadow {{ 'alert-success-custom' if category == 'success' else 'alert-danger-custom' }}">
+                        {{ message }}
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Swiper with 3D Coverflow Effect (Full Screen) -->
+    <div class="swiper mySwiper w-100 m-0 fullscreen-swiper" style="position: relative; overflow: hidden; isolation: isolate; transform: translateZ(0); clip-path: inset(0);">
+        <div class="swiper-wrapper">
+            
+            <!-- Slide 1: Welcome / Hero -->
+            <div class="swiper-slide custom-slide slide-1 d-flex align-items-center justify-content-center px-3 px-md-5">
+                <div class="slide-overlay"></div>
+                <div class="row align-items-center w-100 position-relative z-1 container mx-auto">
+                    <div class="col-md-6 pe-lg-5 text-start">
+                        <h1 class="display-3 font-poppins text-white mb-4 fw-bolder" style="line-height: 1.2; text-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+                            The Future of <br/><span style="color: var(--accent-color); text-shadow: 0 0 20px var(--accent-color);">Technical Hiring</span>.
+                        </h1>
+                        <div class="mb-5">
+                            <p class="lead text-light mb-4 fw-light" style="text-shadow: 0 2px 10px rgba(0,0,0,0.5);">
+                                Precision matching driven by artificial intelligence. Stop guessing and start hiring the exact talent you need for your critical micro-projects.
+                            </p>
+                            <ul class="list-unstyled text-light mb-0 text-start" style="font-size: 1.1rem; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">
+                                <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-color);"></i> <strong>Instant Shortlisting:</strong> Top 1% curated in seconds.</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-color);"></i> <strong>Semantic Parsing:</strong> Deep keyword density analysis.</li>
+                                <li><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-color);"></i> <strong>Unbiased Decisions:</strong> Focus purely on technical merit.</li>
+                            </ul>
+                        </div>
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4 shadow-lg interactive-btn" style="background-color: var(--accent-color); border: none;">Get Started Now</a>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-4 interactive-btn">Login to Dashboard</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mt-5 mt-md-0 position-relative text-center">
+                        <div class="floating-element" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; height: 100%; background: var(--accent-alt); filter: blur(120px); opacity: 0.4; z-index: -1;"></div>
+                        <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Executive Strategy" class="img-fluid rounded-4 shadow-lg slide-image" style="border: 1px solid rgba(255,255,255,0.2); max-height: 400px; object-fit: cover;">
+                        <div class="card p-3 position-absolute bottom-0 start-50 translate-middle-x mb-n4 glass-card-hover" style="width: 260px; border: 1px solid rgba(20, 184, 166, 0.4); background: rgba(23, 23, 23, 0.85); backdrop-filter: blur(15px);">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle p-2 me-3" style="background-color: var(--accent-color); box-shadow: 0 0 20px var(--accent-color);">
+                                    <svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                                <div class="text-start">
+                                    <h6 class="mb-0 text-white font-poppins">Alice Sharma</h6>
+                                    <small class="fw-bold" style="color: var(--accent-color);">98% Match Score</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: How it Works -->
+            <div class="swiper-slide custom-slide slide-2 d-flex flex-column align-items-center justify-content-center px-3 px-md-5">
+                <div class="slide-overlay"></div>
+                <div class="position-relative z-1 w-100 container mx-auto pt-4">
+                    <h2 class="font-poppins text-white mb-4 text-center display-5 fw-bold" style="text-shadow: 0 4px 15px rgba(0,0,0,0.5);">How the Engine Works</h2>
+                    <div class="row w-100 justify-content-center">
+                        <div class="col-md-4 mb-4">
+                            <div class="card glass-card-hover p-4 h-100 mx-auto" style="max-width: 350px;">
+                                <div class="text-center"><h1 class="mb-3 display-3 slide-icon">📝</h1></div>
+                                <h4 class="font-poppins text-white mb-3 text-center">1. Define the Need</h4>
+                                <ul class="list-unstyled text-light small mb-0">
+                                    <li class="mb-2"><i class="bi bi-check2-circle text-primary me-2"></i> Specify exact technical stack.</li>
+                                    <li class="mb-2"><i class="bi bi-check2-circle text-primary me-2"></i> Set minimum experience thresholds.</li>
+                                    <li><i class="bi bi-check2-circle text-primary me-2"></i> Outline critical project deliverables.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="card glass-card-hover p-4 h-100 mx-auto" style="max-width: 350px; border-color: rgba(45, 212, 191, 0.5);">
+                                <div class="text-center"><h1 class="mb-3 display-3 slide-icon">🧠</h1></div>
+                                <h4 class="font-poppins text-white mb-3 text-center">2. AI Analysis</h4>
+                                <ul class="list-unstyled text-light small mb-0">
+                                    <li class="mb-2"><i class="bi bi-cpu text-info me-2"></i> Extracts structured data from PDFs.</li>
+                                    <li class="mb-2"><i class="bi bi-cpu text-info me-2"></i> Computes multi-dimensional keyword density.</li>
+                                    <li><i class="bi bi-cpu text-info me-2"></i> Accurately scores candidate profiles.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="card glass-card-hover p-4 h-100 mx-auto" style="max-width: 350px;">
+                                <div class="text-center"><h1 class="mb-3 display-3 slide-icon">🎯</h1></div>
+                                <h4 class="font-poppins text-white mb-3 text-center">3. Curated Shortlist</h4>
+                                <ul class="list-unstyled text-light small mb-0">
+                                    <li class="mb-2"><i class="bi bi-star-fill text-warning me-2"></i> Receives top-matched individuals.</li>
+                                    <li class="mb-2"><i class="bi bi-star-fill text-warning me-2"></i> Automates preliminary screening.</li>
+                                    <li><i class="bi bi-star-fill text-warning me-2"></i> Forwards only elite talent for review.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Trusted by Industry Leaders -->
+            <div class="swiper-slide custom-slide slide-trust d-flex flex-column align-items-center justify-content-center px-3 px-md-5">
+                <div class="slide-overlay"></div>
+                <div class="position-relative z-1 w-100 container mx-auto pt-4 text-center">
+                    <h2 class="font-poppins text-white mb-5 display-5 fw-bold" style="text-shadow: 0 4px 15px rgba(0,0,0,0.5);">Trusted by Industry Leaders</h2>
+                    <p class="lead text-light mb-5 mx-auto fw-light" style="max-width: 700px; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">
+                        Top-tier MNCs and hyper-growth startups rely on our AI engine to scale their engineering teams securely and efficiently.
+                    </p>
+                    
+                    <div class="marquee-container">
+                        <div class="marquee-content">
+                            <!-- First set -->
+                            <div class="marquee-item"><i class="bi bi-microsoft"></i> Microsoft</div>
+                            <div class="marquee-item"><i class="bi bi-google"></i> Google</div>
+                            <div class="marquee-item"><i class="bi bi-apple"></i> Apple</div>
+                            <div class="marquee-item"><i class="bi bi-stripe"></i> Stripe</div>
+                            <div class="marquee-item"><i class="bi bi-meta"></i> Meta</div>
+                            <div class="marquee-item"><i class="bi bi-slack"></i> Slack</div>
+                            
+                            <!-- Duplicated set for seamless scrolling -->
+                            <div class="marquee-item"><i class="bi bi-microsoft"></i> Microsoft</div>
+                            <div class="marquee-item"><i class="bi bi-google"></i> Google</div>
+                            <div class="marquee-item"><i class="bi bi-apple"></i> Apple</div>
+                            <div class="marquee-item"><i class="bi bi-stripe"></i> Stripe</div>
+                            <div class="marquee-item"><i class="bi bi-meta"></i> Meta</div>
+                            <div class="marquee-item"><i class="bi bi-slack"></i> Slack</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Quick Navigation Hub -->
+            <div class="swiper-slide custom-slide slide-4 d-flex flex-column align-items-center justify-content-center px-3 px-md-5">
+                <div class="slide-overlay"></div>
+                <div class="position-relative z-1 w-100 container mx-auto pt-4 pb-5 mb-5">
+                    <h2 class="font-poppins text-white mb-4 text-center display-5 fw-bold" style="text-shadow: 0 4px 15px rgba(0,0,0,0.5);">Quick Access Hub</h2>
+                    <div class="row w-100 justify-content-center gap-4">
+                        <div class="col-md-5 col-lg-4">
+                            <div class="card glass-card-hover h-100 p-5" style="background: rgba(20, 184, 166, 0.15); border: 1px solid rgba(20, 184, 166, 0.4);">
+                                <div class="text-center"><h2 class="mb-4 display-4 slide-icon">🏢</h2></div>
+                                <h3 class="font-poppins text-white mb-4 text-center">Hiring Managers</h3>
+                                <ul class="list-unstyled text-light small mb-4">
+                                    <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-color);"></i> Post micro-project roles instantly.</li>
+                                    <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-color);"></i> Review AI-shortlisted candidates directly.</li>
+                                    <li><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-color);"></i> Significantly reduce time-to-hire metrics.</li>
+                                </ul>
+                                <a href="{{ url_for('post_job') }}" class="btn btn-primary w-100 py-2 interactive-btn" style="background-color: var(--accent-color); border: none;">Post a Job</a>
+                            </div>
+                        </div>
+                        <div class="col-md-5 col-lg-4">
+                            <div class="card glass-card-hover h-100 p-5" style="background: rgba(45, 212, 191, 0.15); border: 1px solid rgba(45, 212, 191, 0.4);">
+                                <div class="text-center"><h2 class="mb-4 display-4 slide-icon">💻</h2></div>
+                                <h3 class="font-poppins text-white mb-4 text-center">Freelancers</h3>
+                                <ul class="list-unstyled text-light small mb-4">
+                                    <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-alt);"></i> Explore internal micro-gigs securely.</li>
+                                    <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-alt);"></i> Submit profiles for algorithmic screening.</li>
+                                    <li><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-alt);"></i> Showcase your unique technical expertise.</li>
+                                </ul>
+                                <a href="{{ url_for('register') }}" class="btn w-100 py-2 interactive-btn" style="background-color: var(--accent-alt); color: white; border: none;">Find Opportunities</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer embedded in the last slide -->
+                <div class="position-absolute bottom-0 w-100 z-1" style="background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(10px); padding: 1.5rem 0; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <div class="container text-center">
+                        <p class="mb-1 font-poppins fw-bold text-white">&copy; 2026 AI Recruiting MVP</p>
+                        <small style="color: #94a3b8;">Disclaimer: This platform performs only first-level AI-based resume screening. Final hiring decisions are made strictly by the client team.</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- Swiper UI Elements -->
+        <div class="swiper-pagination"></div>
+    </div>
+</div>
+
+
+
+<style>
+    .fullscreen-swiper {
+        height: 100vh;
+    }
+    @media (max-width: 991px) {
+        .fullscreen-swiper {
+            height: calc(100vh - 66px); /* Account for mobile navbar */
+        }
+    }
+
+    /* Premium Slide Backgrounds for AI Recruiting */
+    .custom-slide {
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        /* GPU Hardware acceleration to prevent sliding lag */
+        transform: translate3d(0, 0, 0);
+        backface-visibility: hidden;
+        perspective: 1000px;
+        will-change: transform;
+    }
+    
+    /* Slide 1: Modern Corporate Tech Office */
+    .slide-1 { background-image: url('https://images.unsplash.com/photo-1573164713988-8665fc963095?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=70'); }
+    
+    /* Slide 2: Data Analysis & System Processing */
+    .slide-2 { background-image: url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=70'); }
+    
+    /* Slide 3: Trusted by Industry Leaders */
+    .slide-trust { background-image: url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=70'); }
+    
+    /* Slide 4: Collaborative Tech Hiring Environment */
+    .slide-4 { background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=70'); }
+
+    /* Marquee Animation */
+    @keyframes scrollMarquee {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+    .marquee-container {
+        overflow: hidden;
+        white-space: nowrap;
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 1.5rem 0;
+        position: relative;
+        background: rgba(23, 23, 23, 0.5);
+        border: 1px solid rgba(20, 184, 166, 0.3);
+        border-radius: 100px;
+        mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+        -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+    }
+    .marquee-content {
+        display: inline-block;
+        animation: scrollMarquee 20s linear infinite;
+    }
+    .marquee-item {
+        display: inline-flex;
+        align-items: center;
+        font-size: 2.5rem;
+        color: var(--text-muted);
+        margin: 0 3rem;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        transition: color 0.3s ease, transform 0.3s ease;
+    }
+    .marquee-item:hover {
+        color: var(--text-main);
+        transform: scale(1.1);
+    }
+    .marquee-item i {
+        font-size: 3rem;
+        margin-right: 1rem;
+        color: var(--accent-color);
+    }
+
+    /* Dark gradient overlay for text readability */
+    .slide-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(135deg, rgba(10, 10, 10, 0.85) 0%, rgba(23, 23, 23, 0.7) 100%);
+        z-index: 0;
+    }
+
+    /* Glass Cards & Hover Effects */
+    .glass-card-hover {
+        background: rgba(23, 23, 23, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .glass-card-hover:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(20, 184, 166, 0.15);
+        border-color: rgba(20, 184, 166, 0.5);
+    }
+
+    /* Icon Animation */
+    .slide-icon {
+        transition: transform 0.3s ease;
+    }
+    .glass-card-hover:hover .slide-icon {
+        transform: scale(1.15) rotate(5deg);
+    }
+
+    /* Button Interactions */
+    .interactive-btn {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .interactive-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(20, 184, 166, 0.4);
+    }
+
+    /* Swiper Navigation Customization */
+    .swiper-button-next, .swiper-button-prev {
+        background: rgba(23, 23, 23, 0.7);
+        backdrop-filter: blur(8px);
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: white;
+        transition: all 0.3s ease;
+    }
+    .swiper-button-next:hover, .swiper-button-prev:hover {
+        background: var(--accent-color);
+        transform: scale(1.1);
+        box-shadow: 0 0 20px var(--accent-color);
+        border-color: transparent;
+    }
+    .swiper-button-next:after, .swiper-button-prev:after {
+        font-size: 1.2rem;
+        font-weight: bolder;
+    }
+    .swiper-pagination-bullet {
+        background: rgba(255,255,255,0.4);
+        width: 12px;
+        height: 12px;
+        transition: all 0.3s ease;
+    }
+    .swiper-pagination-bullet-active {
+        background: var(--accent-color);
+        box-shadow: 0 0 12px var(--accent-color);
+        width: 24px;
+        border-radius: 6px;
+    }
+
+    /* Subtle Floating Animation */
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    .slide-image {
+        animation: float 6s ease-in-out infinite;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize Swiper with Vertical Sliding Effect
+        const swiper = new Swiper('.mySwiper', {
+            direction: 'vertical',
+            mousewheel: true,
+            grabCursor: true,
+            centeredSlides: true,
+            slidesPerView: 1, // Standard slidesPerView: 1 is highly optimized for performance
+            parallax: false, // Disabled parallax calculation to prevent stutters/lag
+            speed: 1200, // Moderate, professional level of slowmo transition speed
+            loop: true,  // Infinite loop scrolling
+            autoplay: {
+                delay: 3800, // Moderate rest time before transition
+                disableOnInteraction: false, // Keep autoplay running after swipes
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+                dynamicBullets: true,
+            },
+            keyboard: {
+                enabled: true,
+            },
+        });
+    });
+</script>
+{% endblock %}
+
+<!-- Hide the default footer on this full-screen page to eliminate empty space -->
+{% block footer %}{% endblock %}

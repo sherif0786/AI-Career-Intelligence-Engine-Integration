@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>body { background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(23, 23, 23, 0.95)), url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); }</style>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Companies</li>
+    </ol>
+</nav>
+
+<h2 class="font-outfit text-white mb-4">Companies</h2>
+
+<div class="row g-4 mt-2">
+    {% for company, jobs in companies.items() %}
+    <div class="col-12">
+        <div class="card p-4 text-start h-100" style="background: rgba(23, 23, 23, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+            <div class="row align-items-center mb-4">
+                <div class="col-lg-5 col-md-12 mb-3 mb-lg-0">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 60px; height: 60px; background: rgba(20, 184, 166, 0.15); border-radius: 15px; border: 1px solid rgba(20, 184, 166, 0.3);">
+                            <i class="bi bi-building" style="font-size: 1.8rem; color: var(--accent-color);"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-poppins text-white mb-0">{{ company }}</h3>
+                            <p class="text-muted small mb-0">{{ jobs|length }} Active Role(s)</p>
+                        </div>
+                    </div>
+                </div>
+                {% if company_info.get(company) %}
+                <div class="col-lg-7 col-md-12">
+                    <div class="p-3 rounded" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
+                        <p class="text-white small mb-1"><i class="bi bi-info-circle me-1" style="color: var(--accent-color);"></i> <strong>Hiring Criteria</strong></p>
+                        <p class="text-light mb-0" style="font-size: 0.95rem; line-height: 1.6; text-align: justify;">{{ company_info[company] }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="row g-3">
+                {% for job in jobs %}
+                <div class="col-md-6">
+                    <div class="p-3 rounded h-100 d-flex flex-column" style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.05);">
+                        <h5 class="text-white font-poppins mb-2">{{ job['title'] }}</h5>
+                        <div class="text-light small mb-3 flex-grow-1" style="max-height: 100px; overflow-y: auto;">
+                            {{ job['description'] | safe }}
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-auto mb-3">
+                            {% if job['experience'] %}
+                            <span class="badge bg-secondary" style="background: rgba(255, 255, 255, 0.1) !important;"><i class="bi bi-briefcase me-1"></i> {{ job['experience'] }}</span>
+                            {% endif %}
+                            <span class="badge bg-secondary text-truncate" style="max-width: 200px; background: rgba(20, 184, 166, 0.2) !important; color: var(--accent-color) !important; border: 1px solid rgba(20, 184, 166, 0.3);"><i class="bi bi-tools me-1"></i> {{ job['required_skills'] }}</span>
+                        </div>
+                        <div class="mt-auto pt-3 border-top" style="border-color: rgba(255,255,255,0.05) !important;">
+                            <a href="{{ url_for('apply_job', job_id=job['id']) }}" class="btn btn-sm btn-primary w-100" style="background-color: var(--accent-color); border: none;">Apply for Role</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card p-5 text-center shadow-lg" style="background: rgba(23, 23, 23, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;">
+            <h1 class="display-1 text-muted mb-4"><i class="bi bi-buildings"></i></h1>
+            <h3 class="font-poppins text-white mb-3">No Companies Yet</h3>
+            <p class="text-light mb-0" style="max-width: 600px; margin: 0 auto;">There are currently no companies listed. Once a client posts a job, their company name will automatically appear here.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5), 0 0 15px rgba(20, 184, 166, 0.2) !important;
+        border-color: rgba(20, 184, 166, 0.5) !important;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+<style>body { background-image: linear-gradient(rgba(2, 6, 23, 0.85), rgba(2, 6, 23, 0.95)), url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); }</style>
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-5" style="box-shadow: 0 10px 40px rgba(0,0,0,0.5);">
+            <div class="text-center mb-5">
+                <img src="https://api.dicebear.com/9.x/initials/svg?seed={{ user['name'] or user['username'] }}&backgroundColor=14b8a6,0f766e,0ea5e9,3b82f6,6366f1,8b5cf6&textColor=ffffff" alt="Professional Avatar" class="rounded-circle mb-3" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid var(--accent-color); box-shadow: 0 0 15px var(--accent-color); background-color: var(--secondary-bg);">
+                <h3 class="font-outfit text-white mb-2">Manage Your Profile</h3>
+                <p class="text-muted small">Update your professional details to improve AI matching accuracy.</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('update_profile') }}">
+                
+                {% if user['role'] == 'client' %}
+                <!-- CLIENT PROFILE FORM -->
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-light small fw-bold">Primary Contact Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ user['name'] or '' }}" required>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-light small fw-bold">Company Name</label>
+                        <input type="text" name="company_name" class="form-control" value="{{ user['company_name'] or '' }}" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-light small fw-bold">Professional Headline</label>
+                        <input type="text" name="headline" class="form-control" value="{{ user['headline'] or '' }}" placeholder="e.g. HR Manager at TechCorp">
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-light small fw-bold">Phone Number</label>
+                        <input type="text" name="phone" class="form-control" value="{{ user['phone'] or '' }}" placeholder="+1 234 567 8900">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-light small fw-bold">Company Location</label>
+                        <input type="text" name="location" class="form-control" value="{{ user['location'] or '' }}" placeholder="City, Country">
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-light small fw-bold">Company Website</label>
+                        <input type="text" name="social_links" class="form-control" value="{{ user['social_links'] or '' }}" placeholder="https://example.com">
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="form-label text-light small fw-bold">Company Description & About Us</label>
+                    <textarea name="bio" class="form-control" rows="4" placeholder="Briefly describe your company...">{{ user['bio'] or '' }}</textarea>
+                </div>
+                
+                {% else %}
+                <!-- FREELANCER PROFILE FORM -->
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-light small fw-bold">Full Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ user['name'] or '' }}" required>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-light small fw-bold">Professional Headline</label>
+                        <input type="text" name="headline" class="form-control" value="{{ user['headline'] or '' }}" placeholder="e.g. Senior Full Stack Engineer">
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-light small fw-bold">Phone Number</label>
+                        <input type="text" name="phone" class="form-control" value="{{ user['phone'] or '' }}" placeholder="+1 234 567 8900">
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-light small fw-bold">Location</label>
+                        <input type="text" name="location" class="form-control" value="{{ user['location'] or '' }}" placeholder="City, Country">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-light small fw-bold">Skills (comma separated)</label>
+                    <input type="text" name="skills" class="form-control" value="{{ user['skills'] or '' }}" placeholder="Python, React, SQL, etc.">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-light small fw-bold">Bio & Core Experience</label>
+                    <textarea name="bio" class="form-control" rows="4" placeholder="Briefly describe your experience...">{{ user['bio'] or '' }}</textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-5">
+                        <label class="form-label text-light small fw-bold">Work Experience</label>
+                        <textarea name="experience" class="form-control" rows="3" placeholder="Previous roles and responsibilities">{{ user['experience'] or '' }}</textarea>
+                    </div>
+                    <div class="col-md-6 mb-5">
+                        <label class="form-label text-light small fw-bold">Education</label>
+                        <textarea name="education" class="form-control" rows="3" placeholder="Degrees, Universities">{{ user['education'] or '' }}</textarea>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <button type="submit" class="btn btn-primary w-100 py-2 interactive-btn" style="background-color: var(--accent-color); border: none;">Save Changes</button>
+            </form>
+        </div>
+
+        {% if user['role'] != 'client' %}
+        <div class="card p-5 mt-4" style="box-shadow: 0 10px 40px rgba(0,0,0,0.5);">
+            <div class="text-center mb-4">
+                <h4 class="font-outfit text-white mb-2">Upload Resume</h4>
+                <p class="text-muted small">Upload your latest PDF resume for applications.</p>
+                {% if user['resume_file'] %}
+                    <span class="badge bg-success mb-3 p-2"><i class="bi bi-check-circle me-1"></i> Current: {{ user['resume_file'] }}</span>
+                {% endif %}
+            </div>
+            
+            <form method="POST" action="{{ url_for('upload_resume') }}" enctype="multipart/form-data">
+                <div class="mb-4">
+                    <input class="form-control" type="file" name="resume" accept=".pdf" required>
+                </div>
+                <button type="submit" class="btn btn-outline-info w-100 py-2">Upload PDF</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

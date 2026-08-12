@@ -1,0 +1,841 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Include Chart.js for premium Career Insights Radar Chart -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    body {
+        background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(23, 23, 23, 0.95)), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+    }
+    
+    /* Premium Dashboard Layout styling */
+    .section-header {
+        border-bottom: 2px solid rgba(20, 184, 166, 0.3);
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        font-family: 'Outfit', sans-serif;
+        color: var(--accent-color);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .glass-card {
+        background: rgba(23, 23, 23, 0.75);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        margin-bottom: 24px;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass-card:hover {
+        border-color: rgba(20, 184, 166, 0.3);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Circular Progress Indicators */
+    .progress-circle-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .circle-svg {
+        position: relative;
+        width: 100px;
+        height: 100px;
+    }
+    .circle-svg svg {
+        width: 100px;
+        height: 100px;
+        transform: rotate(-90deg);
+    }
+    .circle-svg circle {
+        fill: none;
+        stroke-width: 8;
+    }
+    .circle-svg .bg-circle {
+        stroke: rgba(255, 255, 255, 0.05);
+    }
+    .circle-svg .fg-circle {
+        stroke: var(--accent-color);
+        stroke-linecap: round;
+        stroke-dasharray: 251.2; /* 2 * pi * r (r=40) */
+        stroke-dashoffset: 251.2;
+        transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .circle-svg .fg-circle-secondary {
+        stroke: #6366f1; /* Indigo */
+    }
+    .circle-svg .fg-circle-warning {
+        stroke: #f59e0b; /* Amber */
+    }
+    .circle-svg .fg-circle-info {
+        stroke: #3b82f6; /* Blue */
+    }
+    .circle-svg .fg-circle-danger {
+        stroke: #ef4444; /* Red */
+    }
+    .circle-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #ffffff;
+    }
+    
+    /* Vertical Timeline */
+    .vertical-timeline {
+        position: relative;
+        padding-left: 30px;
+        border-left: 2px solid rgba(20, 184, 166, 0.2);
+    }
+    .timeline-item {
+        position: relative;
+        margin-bottom: 24px;
+    }
+    .timeline-item:before {
+        content: '';
+        position: absolute;
+        left: -37px;
+        top: 4px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: var(--accent-color);
+        border: 2px solid #171717;
+        box-shadow: 0 0 8px var(--accent-color);
+    }
+    
+    /* Simulated comparisons highlight */
+    .sim-highlight {
+        color: #10b981 !important;
+        text-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        font-weight: 800;
+    }
+    .sim-badge {
+        font-size: 0.75rem;
+        background: rgba(16, 185, 129, 0.2) !important;
+        color: #10b981 !important;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        margin-left: 5px;
+        animation: pulse-glow 2s infinite;
+    }
+    @keyframes pulse-glow {
+        0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+        70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    
+    /* Smooth progress bar animations */
+    .animated-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: rgba(255,255,255,0.05);
+        overflow: hidden;
+    }
+    .animated-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent-color), var(--accent-alt));
+        width: 0;
+        transition: width 1.2s cubic-bezier(0.1, 0.8, 0.25, 1);
+        border-radius: 4px;
+    }
+</style>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('freelancer_dashboard') }}">Freelancer Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('career_intelligence_list') }}">Career Intelligence</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Report</li>
+    </ol>
+</nav>
+
+<!-- Header & Download button -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="font-outfit text-white mb-1"><i class="bi bi-file-earmark-bar-graph me-1" style="color: var(--accent-color);"></i> Career Intelligence Report</h2>
+        <p class="text-muted mb-0">Deep analytics and personalized roadmap for <strong>{{ application['job_title'] }}</strong> at <strong>{{ application['company_name'] }}</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-light" id="btn-improve-chances">
+            <i class="bi bi-magic me-1"></i> Improve My Chances
+        </button>
+        <a href="{{ url_for('download_pdf_report', application_id=application['id']) }}" class="btn btn-primary" style="background-color: var(--accent-color); border: none;">
+            <i class="bi bi-download me-1"></i> Download PDF
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column - Scores, Skill Gap, Compatibilities, Simulator -->
+    <div class="col-lg-8">
+        
+        <!-- 1. Resume Match Score -->
+        <div class="card glass-card p-4">
+            <h4 class="section-header"><i class="bi bi-percent me-2"></i> Resume Match Score</h4>
+            <div class="row g-3 justify-content-around py-2">
+                <div class="col-6 col-md-2 progress-circle-wrapper">
+                    <div class="circle-svg">
+                        <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle" id="circle-overall" cx="50" cy="50" r="40"/></svg>
+                        <div class="circle-text" id="score-overall">{{ report['resume_match_score']['overall'] }}%</div>
+                    </div>
+                    <span class="text-white small fw-bold mt-2">Overall Match</span>
+                    <span class="text-muted small sim-diff-lbl" id="diff-overall"></span>
+                </div>
+                
+                <div class="col-6 col-md-2 progress-circle-wrapper">
+                    <div class="circle-svg">
+                        <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-secondary" id="circle-technical" cx="50" cy="50" r="40"/></svg>
+                        <div class="circle-text" id="score-technical">{{ report['resume_match_score']['technical_skills'] }}%</div>
+                    </div>
+                    <span class="text-white small fw-bold mt-2">Technical Skills</span>
+                    <span class="text-muted small sim-diff-lbl" id="diff-technical"></span>
+                </div>
+                
+                <div class="col-6 col-md-2 progress-circle-wrapper">
+                    <div class="circle-svg">
+                        <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-warning" id="circle-projects" cx="50" cy="50" r="40"/></svg>
+                        <div class="circle-text" id="score-projects">{{ report['resume_match_score']['projects'] }}%</div>
+                    </div>
+                    <span class="text-white small fw-bold mt-2">Projects Score</span>
+                    <span class="text-muted small sim-diff-lbl" id="diff-projects"></span>
+                </div>
+                
+                <div class="col-6 col-md-2 progress-circle-wrapper">
+                    <div class="circle-svg">
+                        <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-info" id="circle-education" cx="50" cy="50" r="40"/></svg>
+                        <div class="circle-text" id="score-education">{{ report['resume_match_score']['education'] }}%</div>
+                    </div>
+                    <span class="text-white small fw-bold mt-2">Education Score</span>
+                </div>
+                
+                <div class="col-6 col-md-2 progress-circle-wrapper">
+                    <div class="circle-svg">
+                        <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-danger" id="circle-experience" cx="50" cy="50" r="40"/></svg>
+                        <div class="circle-text" id="score-experience">{{ report['resume_match_score']['experience'] }}%</div>
+                    </div>
+                    <span class="text-white small fw-bold mt-2">Experience Score</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 2. Skill Gap Analysis -->
+        <div class="card glass-card p-4">
+            <h4 class="section-header"><i class="bi bi-puzzle me-2"></i> Skill Gap Analysis</h4>
+            <div class="mb-4">
+                <h6 class="text-white font-poppins mb-2"><i class="bi bi-check2-circle text-success me-2"></i> Matched Skills</h6>
+                <div class="d-flex flex-wrap gap-2" id="matched-skills-container">
+                    {% for skill in report['skill_gap']['matched_skills'] %}
+                        <span class="badge bg-success text-dark px-3 py-2 font-poppins">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <h6 class="text-white font-poppins mb-2"><i class="bi bi-x-circle text-danger me-2"></i> Missing Skills</h6>
+                <div class="d-flex flex-wrap gap-2" id="missing-skills-container">
+                    {% if report['skill_gap']['missing_skills'] %}
+                        {% for skill in report['skill_gap']['missing_skills'] %}
+                            <span class="badge bg-danger text-light px-3 py-2 font-poppins">{{ skill }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="text-muted small">None! You match all required skills.</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div>
+                <h6 class="text-white font-poppins mb-2"><i class="bi bi-lightbulb text-warning me-2"></i> Recommended Skills to Acquire</h6>
+                <div class="d-flex flex-wrap gap-2" id="recommended-skills-container">
+                    {% for skill in report['skill_gap']['recommended_skills'] %}
+                        <span class="badge bg-dark border text-muted px-3 py-2 font-poppins"><i class="bi bi-plus me-1" style="color: var(--accent-color);"></i> {{ skill }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- 3. Company Compatibility -->
+        <div class="card glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="section-header mb-0"><i class="bi bi-buildings me-2"></i> Company Compatibility</h4>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-sort-down me-1"></i> Sort Compatibility
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="sortDropdown">
+                        <li><a class="dropdown-item" href="#" onclick="sortCompanies('desc')">Highest Compatibility</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="sortCompanies('asc')">Lowest Compatibility</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="row g-3" id="companies-container">
+                {% for company in report['company_compatibility'] %}
+                <div class="col-md-6 company-item" data-score="{{ company['compatibility_score'] }}" data-company="{{ company['company_name'] }}">
+                    <div class="p-3 rounded" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.04);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-white font-poppins"><i class="bi bi-building me-2 text-muted"></i> {{ company['company_name'] }}</span>
+                            <span class="text-light fw-bold comp-score-txt" id="comp-score-{{ company['company_name'] | replace(' ', '-') }}">{{ company['compatibility_score'] }}%</span>
+                        </div>
+                        <div class="animated-bar">
+                            <div class="animated-bar-fill comp-bar" id="comp-bar-{{ company['company_name'] | replace(' ', '-') }}"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- 4. Interview Readiness -->
+        <div class="card glass-card p-4">
+            <h4 class="section-header"><i class="bi bi-award me-2"></i> Interview Readiness</h4>
+            <div class="row g-3 justify-content-around py-2">
+                <div class="col-6 col-md-2 progress-circle-wrapper">
+                    <div class="circle-svg">
+                        <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle" id="circle-programming" cx="50" cy="50" r="40"/></svg>
+                        <div class="circle-text" id="readiness-programming">{{ report['interview_readiness']['programming'] }}%</div>
+                    </div>
+                    <span class="text-white small fw-bold mt-2">Programming</span>
+                    <span class="text-muted small sim-diff-lbl" id="diff-programming"></span>
+                </div>
+                
+                <div class="col-6 col-md-2 progress-circle-wrapper">
+                    <div class="circle-svg">
+                        <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-secondary" id="circle-project" cx="50" cy="50" r="40"/></svg>
+                        <div class="circle-text" id="readiness-project">{{ report['interview_readiness']['project'] }}%</div>
+                    </div>
+                    <span class="text-white small fw-bold mt-2">Project Skills</span>
+                    <span class="text-muted small sim-diff-lbl" id="diff-project"></span>
+                </div>
+                
+                <div class="col-6 col-md-2 progress-circle-wrapper">
+                    <div class="circle-svg">
+                        <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-warning" id="circle-communication" cx="50" cy="50" r="40"/></svg>
+                        <div class="circle-text" id="readiness-communication">{{ report['interview_readiness']['communication'] }}%</div>
+                    </div>
+                    <span class="text-white small fw-bold mt-2">Communication</span>
+                </div>
+                
+                <div class="col-6 col-md-2 progress-circle-wrapper">
+                    <div class="circle-svg">
+                        <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-info" id="circle-problem" cx="50" cy="50" r="40"/></svg>
+                        <div class="circle-text" id="readiness-problem">{{ report['interview_readiness']['problem_solving'] }}%</div>
+                    </div>
+                    <span class="text-white small fw-bold mt-2">Problem Solving</span>
+                    <span class="text-muted small sim-diff-lbl" id="diff-problem"></span>
+                </div>
+                
+                <div class="col-6 col-md-2 progress-circle-wrapper">
+                    <div class="circle-svg">
+                        <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-danger" id="circle-readiness-overall" cx="50" cy="50" r="40"/></svg>
+                        <div class="circle-text" id="readiness-overall">{{ report['interview_readiness']['overall'] }}%</div>
+                    </div>
+                    <span class="text-white small fw-bold mt-2">Overall Interview</span>
+                    <span class="text-muted small sim-diff-lbl" id="diff-readiness-overall"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Personalized Learning Roadmap -->
+        <div class="card glass-card p-4">
+            <h4 class="section-header"><i class="bi bi-map me-2"></i> Personalized Learning Roadmap</h4>
+            <div class="vertical-timeline pt-2">
+                {% for item in report['learning_roadmap'] %}
+                <div class="timeline-item">
+                    <h5 class="text-white font-poppins mb-1">{{ item['week'] }} - {{ item['topic'] }}</h5>
+                    <p class="text-muted small mb-0" style="line-height: 1.5;">{{ item['details'] }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 7. AI Interview Question Generator -->
+        <div class="card glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="section-header mb-0"><i class="bi bi-question-circle me-2"></i> Interview Questions Practice</h4>
+                <button class="btn btn-sm btn-outline-light" id="btn-regen-questions" onclick="regenerateQuestions()">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Regenerate Questions
+                </button>
+            </div>
+            
+            <p class="text-muted small mb-4">Practice these AI-tailored questions covering technical, coding challenges, resume projects, culture, and scenarios.</p>
+
+            <div class="accordion accordion-flush" id="questionsAccordion" style="border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, 0.1);">
+                {% for qtype, qlist in report['interview_questions'].items() %}
+                <div class="accordion-item" style="background: transparent; color: white; border-bottom: 1px solid rgba(255,255,255,0.06);">
+                    <h2 class="accordion-header" id="heading-{{ qtype }}">
+                        <button class="accordion-button collapsed font-poppins text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ qtype }}" aria-expanded="false" aria-controls="collapse-{{ qtype }}" style="background: transparent; box-shadow: none;">
+                            <i class="bi bi-hash me-2 text-muted"></i> {{ qtype | capitalize }} Questions
+                        </button>
+                    </h2>
+                    <div id="collapse-{{ qtype }}" class="accordion-collapse collapse" aria-labelledby="heading-{{ qtype }}" data-bs-parent="#questionsAccordion">
+                        <div class="accordion-body text-light py-3 px-4">
+                            <ul class="mb-0" id="list-{{ qtype }}" style="padding-left: 20px;">
+                                {% for question in qlist %}
+                                    <li class="mb-2" style="font-size: 0.95rem; line-height: 1.6;">{{ question }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- Right Column - Recruiter Explanation, Insights Dashboard, Summary -->
+    <div class="col-lg-4">
+        
+        <!-- 6. Recruiter Explanation -->
+        <div class="card glass-card p-4">
+            <h4 class="section-header"><i class="bi bi-briefcase me-2"></i> Recruiter Explanation</h4>
+            <div class="mb-3">
+                <span class="text-muted small d-block">Suitability Evaluation:</span>
+                <p class="text-white small mb-0 fw-bold" style="line-height: 1.5;">{{ report['recruiter_explanation']['suitability'] }}</p>
+            </div>
+            <div class="mb-3">
+                <span class="text-muted small d-block mb-1">Strengths:</span>
+                <ul class="ps-3 mb-0" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-muted);">
+                    {% for strength in report['recruiter_explanation']['strengths'] %}
+                        <li class="mb-1 text-light">{{ strength }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="mb-3">
+                <span class="text-muted small d-block mb-1">Weaknesses & Areas to Address:</span>
+                <ul class="ps-3 mb-0" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-muted);">
+                    {% for weakness in report['recruiter_explanation']['weaknesses'] + report['recruiter_explanation']['improvement_areas'] %}
+                        <li class="mb-1 text-light">{{ weakness }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div>
+                <span class="text-muted small d-block">AI Recommendation Rationale:</span>
+                <p class="text-light small mb-0" style="line-height: 1.5; text-align: justify;">{{ report['recruiter_explanation']['recommendation_reason'] }}</p>
+            </div>
+        </div>
+        
+        <!-- 8. Career Insights Dashboard (Radar Chart) -->
+        <div class="card glass-card p-4">
+            <h4 class="section-header"><i class="bi bi-palette me-2"></i> Career Insights</h4>
+            <div class="p-2 mb-3" style="background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.03);">
+                <canvas id="insightsRadarChart" style="max-height: 250px;"></canvas>
+            </div>
+            
+            <div style="font-size: 0.85rem;">
+                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-1" style="border-color: rgba(255,255,255,0.05) !important;">
+                    <span class="text-muted">Resume Match Quality</span>
+                    <span class="text-white fw-bold" id="radar-lbl-match">{{ report['resume_match_score']['overall'] }}%</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-1" style="border-color: rgba(255,255,255,0.05) !important;">
+                    <span class="text-muted">Technical Competency</span>
+                    <span class="text-white fw-bold" id="radar-lbl-tech">{{ report['resume_match_score']['technical_skills'] }}%</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-1" style="border-color: rgba(255,255,255,0.05) !important;">
+                    <span class="text-muted">Interview Readiness</span>
+                    <span class="text-white fw-bold" id="radar-lbl-readiness">{{ report['interview_readiness']['overall'] }}%</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Roadmap Progression</span>
+                    <span class="text-white fw-bold">25% (Week 1 Prep)</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 9. Career Summary -->
+        <div class="card glass-card p-4">
+            <h4 class="section-header"><i class="bi bi-chat-left-quote me-2"></i> Career Summary</h4>
+            <p class="text-light mb-0" style="font-size: 0.95rem; line-height: 1.7; text-align: justify; font-style: italic;">
+                "{{ report['career_summary'] }}"
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<!-- Career Simulator Modal ("Improve My Chances") -->
+<div class="modal fade" id="simulationModal" tabindex="-1" aria-labelledby="simulationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: rgba(23, 23, 23, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 16px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title font-poppins" id="simulationModalLabel"><i class="bi bi-magic" style="color: var(--accent-color);"></i> Skill Simulator</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-light">
+                <p class="text-muted small mb-3">Add skills you plan to acquire in the future. The system will simulate how learning these skills would improve your match rate, interview readiness, and company compatibility scores instantly without modifying your resume.</p>
+                
+                <div class="mb-3">
+                    <label class="form-label text-white small fw-bold">Simulate Skills (Check to add):</label>
+                    <div class="d-flex flex-wrap gap-2 pt-1" id="simulator-checkboxes">
+                        {% for skill in report['skill_gap']['missing_skills'] + report['skill_gap']['recommended_skills'] %}
+                        <div class="form-check bg-dark border p-2 px-3 rounded d-inline-flex align-items-center gap-2" style="margin: 0; border-color: rgba(255,255,255,0.06) !important;">
+                            <input class="form-check-input sim-skill-checkbox" type="checkbox" value="{{ skill }}" id="chk-{{ skill | replace(' ', '-') }}">
+                            <label class="form-check-label text-white small" for="chk-{{ skill | replace(' ', '-') }}" style="cursor: pointer;">
+                                {{ skill }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-white small fw-bold">Or Type Custom Skills (comma separated):</label>
+                    <input type="text" class="form-control" id="sim-custom-skills" placeholder="e.g. AWS, Kubernetes, React, Redis">
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-light btn-sm px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm px-4" style="background-color: var(--accent-color); border: none;" onclick="runSimulation()" data-bs-dismiss="modal">Simulate Impact</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="career-report-data" style="display: none;"
+     data-application-id="{{ application['id'] }}"
+     data-overall="{{ report['resume_match_score']['overall'] }}"
+     data-technical="{{ report['resume_match_score']['technical_skills'] }}"
+     data-projects="{{ report['resume_match_score']['projects'] }}"
+     data-education="{{ report['resume_match_score']['education'] }}"
+     data-experience="{{ report['resume_match_score']['experience'] }}"
+     data-programming="{{ report['interview_readiness']['programming'] }}"
+     data-project="{{ report['interview_readiness']['project'] }}"
+     data-communication="{{ report['interview_readiness']['communication'] }}"
+     data-problem-solving="{{ report['interview_readiness']['problem_solving'] }}"
+     data-overall-readiness="{{ report['interview_readiness']['overall'] }}">
+</div>
+
+<script>
+    // Parse the embedded report HTML5 data safely
+    const reportDataEl = document.getElementById('career-report-data');
+    const reportData = {
+        applicationId: parseInt(reportDataEl.dataset.applicationId),
+        resume_match_score: {
+            overall: parseInt(reportDataEl.dataset.overall),
+            technical_skills: parseInt(reportDataEl.dataset.technical),
+            projects: parseInt(reportDataEl.dataset.projects),
+            education: parseInt(reportDataEl.dataset.education),
+            experience: parseInt(reportDataEl.dataset.experience)
+        },
+        interview_readiness: {
+            programming: parseInt(reportDataEl.dataset.programming),
+            project: parseInt(reportDataEl.dataset.project),
+            communication: parseInt(reportDataEl.dataset.communication),
+            problem_solving: parseInt(reportDataEl.dataset.problemSolving),
+            overall: parseInt(reportDataEl.dataset.overallReadiness)
+        }
+    };
+
+    let simulationModalInstance;
+
+    // Initialize Dashboard Animations & SVGs
+    document.addEventListener("DOMContentLoaded", function() {
+        // Explicitly initialize the Bootstrap modal
+        const modalEl = document.getElementById('simulationModal');
+        if (modalEl) {
+            document.body.appendChild(modalEl); // Move modal to end of body to prevent layout positioning issues
+            simulationModalInstance = new bootstrap.Modal(modalEl);
+        }
+
+        // Bind click handler for 'Improve My Chances' button
+        const triggerBtn = document.getElementById('btn-improve-chances');
+        if (triggerBtn && simulationModalInstance) {
+            triggerBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                simulationModalInstance.show();
+            });
+        }
+
+        // Set circular stroke-dashoffsets for initial scores
+        animateCircle("circle-overall", reportData.resume_match_score.overall);
+        animateCircle("circle-technical", reportData.resume_match_score.technical_skills);
+        animateCircle("circle-projects", reportData.resume_match_score.projects);
+        animateCircle("circle-education", reportData.resume_match_score.education);
+        animateCircle("circle-experience", reportData.resume_match_score.experience);
+        
+        animateCircle("circle-programming", reportData.interview_readiness.programming);
+        animateCircle("circle-project", reportData.interview_readiness.project);
+        animateCircle("circle-communication", reportData.interview_readiness.communication);
+        animateCircle("circle-problem", reportData.interview_readiness.problem_solving);
+        animateCircle("circle-readiness-overall", reportData.interview_readiness.overall);
+
+        // Set initial widths for company compatibility progress bars dynamically
+        document.querySelectorAll('.company-item').forEach(item => {
+            const score = item.getAttribute('data-score');
+            const compName = item.getAttribute('data-company');
+            const compId = compName.replace(/ /g, '-');
+            const bar = document.getElementById('comp-bar-' + compId);
+            if (bar) {
+                bar.style.width = score + '%';
+            }
+        });
+    });
+
+    function animateCircle(elementId, score) {
+        const circle = document.getElementById(elementId);
+        if (!circle) return;
+        const radius = parseFloat(circle.getAttribute('r')) || 40;
+        const circumference = 2 * Math.PI * radius;
+        const offset = circumference - (score / 100) * circumference;
+        circle.style.strokeDashoffset = offset;
+    }
+
+    // Chart.js Radar Plot Configuration
+    const ctx = document.getElementById('insightsRadarChart').getContext('2d');
+    const insightsChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: ['Match Score', 'Technical Skills', 'Projects', 'Interview Readiness', 'Experience'],
+            datasets: [{
+                label: 'Candidate Competency',
+                data: [
+                    reportData.resume_match_score.overall,
+                    reportData.resume_match_score.technical_skills,
+                    reportData.resume_match_score.projects,
+                    reportData.interview_readiness.overall,
+                    reportData.resume_match_score.experience
+                ],
+                fill: true,
+                backgroundColor: 'rgba(20, 184, 166, 0.25)',
+                borderColor: '#14b8a6',
+                borderWidth: 2.5,
+                pointBackgroundColor: '#14b8a6',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#14b8a6'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    angleLines: { color: 'rgba(255,255,255,0.12)' },
+                    grid: { color: 'rgba(255,255,255,0.12)' },
+                    pointLabels: { color: '#cbd5e1', font: { size: 9, family: 'Inter', weight: 'bold' } },
+                    ticks: { display: false },
+                    min: 0,
+                    max: 100
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // Sorting Company Compatibility Card
+    function sortCompanies(order) {
+        const container = document.getElementById('companies-container');
+        const items = Array.from(container.getElementsByClassName('company-item'));
+        
+        items.sort(function(a, b) {
+            const scoreA = parseInt(a.getAttribute('data-score'));
+            const scoreB = parseInt(b.getAttribute('data-score'));
+            return order === 'asc' ? scoreA - scoreB : scoreB - scoreA;
+        });
+        
+        // Re-append sorted elements
+        items.forEach(item => container.appendChild(item));
+    }
+
+    // AJAX Interview Questions Practice Regeneration
+    function regenerateQuestions() {
+        const btn = document.getElementById('btn-regen-questions');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Regenerating...';
+        btn.disabled = true;
+        
+        fetch('/career_intelligence/regenerate_questions/' + reportData.applicationId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert("Error regenerating questions: " + data.error);
+            } else {
+                // Replace lists in accordion
+                for (const [qtype, qlist] of Object.entries(data)) {
+                    const listEl = document.getElementById('list-' + qtype);
+                    if (listEl) {
+                        listEl.innerHTML = '';
+                        qlist.forEach(q => {
+                            const li = document.createElement('li');
+                            li.className = 'mb-2';
+                            li.style.fontSize = '0.95rem';
+                            li.style.lineHeight = '1.6';
+                            li.textContent = q;
+                            listEl.appendChild(li);
+                        });
+                    }
+                }
+            }
+        })
+        .catch(err => console.error("Regenerate request error:", err))
+        .finally(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    // AJAX Career Simulator ("Improve My Chances") execution
+    function runSimulation() {
+        const checkedSkills = Array.from(document.querySelectorAll('.sim-skill-checkbox:checked')).map(cb => cb.value);
+        const typedSkills = document.getElementById('sim-custom-skills').value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+        
+        const allSimSkills = Array.from(new Set([...checkedSkills, ...typedSkills]));
+        
+        fetch('/career_intelligence/simulate/' + reportData.applicationId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ simulated_skills: allSimSkills })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Update Dashboard Scores with Simulation calculations
+            updateDashboardScores(data);
+        })
+        .catch(err => console.error("Simulator request error:", err));
+    }
+
+    function updateDashboardScores(data) {
+        // Compare and animate Match Score increases
+        const oldOverall = reportData.resume_match_score.overall;
+        const oldTechnical = reportData.resume_match_score.technical_skills;
+        const oldProjects = reportData.resume_match_score.projects;
+        
+        const newOverall = data.resume_match_score.overall;
+        const newTechnical = data.resume_match_score.technical_skills;
+        const newProjects = data.resume_match_score.projects;
+        
+        // Circular SVGs Update
+        animateCircle("circle-overall", newOverall);
+        animateCircle("circle-technical", newTechnical);
+        animateCircle("circle-projects", newProjects);
+        
+        // Text labels update
+        document.getElementById('score-overall').textContent = newOverall + "%";
+        document.getElementById('score-technical').textContent = newTechnical + "%";
+        document.getElementById('score-projects').textContent = newProjects + "%";
+        
+        // Glowing Simulation Badges
+        setSimBadge('diff-overall', newOverall - oldOverall);
+        setSimBadge('diff-technical', newTechnical - oldTechnical);
+        setSimBadge('diff-projects', newProjects - oldProjects);
+        
+        // Update Interview Readiness
+        const oldProg = reportData.interview_readiness.programming;
+        const oldProj = reportData.interview_readiness.project;
+        const oldProblem = reportData.interview_readiness.problem_solving;
+        const oldOverallReadiness = reportData.interview_readiness.overall;
+        
+        const newProg = data.interview_readiness.programming;
+        const newProj = data.interview_readiness.project;
+        const newProblem = data.interview_readiness.problem_solving;
+        const newOverallReadiness = data.interview_readiness.overall;
+        
+        animateCircle("circle-programming", newProg);
+        animateCircle("circle-project", newProj);
+        animateCircle("circle-problem", newProblem);
+        animateCircle("circle-readiness-overall", newOverallReadiness);
+        
+        document.getElementById('readiness-programming').textContent = newProg + "%";
+        document.getElementById('readiness-project').textContent = newProj + "%";
+        document.getElementById('readiness-problem').textContent = newProblem + "%";
+        document.getElementById('readiness-overall').textContent = newOverallReadiness + "%";
+        
+        setSimBadge('diff-programming', newProg - oldProg);
+        setSimBadge('diff-project', newProj - oldProj);
+        setSimBadge('diff-problem', newProblem - oldProblem);
+        setSimBadge('diff-readiness-overall', newOverallReadiness - oldOverallReadiness);
+        
+        // Update Company Compatibilities
+        data.company_compatibility.forEach(comp => {
+            const compId = comp.company_name.replace(/ /g, '-');
+            const scoreTxt = document.getElementById('comp-score-' + compId);
+            const barFill = document.getElementById('comp-bar-' + compId);
+            const itemEl = document.querySelector('[data-company="' + comp.company_name + '"]');
+            
+            if (itemEl && scoreTxt && barFill) {
+                const oldCompScore = parseInt(itemEl.getAttribute('data-score') || 0);
+                const diff = comp.compatibility_score - oldCompScore;
+                
+                scoreTxt.innerHTML = comp.compatibility_score + '% ' + (diff > 0 ? `<span class="badge sim-badge">+${diff}%</span>` : '');
+                barFill.style.width = comp.compatibility_score + '%';
+                itemEl.setAttribute('data-score', comp.compatibility_score);
+            }
+        });
+        
+        // Sort by simulated score immediately to reflect improvement order
+        sortCompanies('desc');
+        
+        // Update Radar Chart data values
+        insightsChart.data.datasets[0].data = [newOverall, newTechnical, newProjects, newOverallReadiness, reportData.resume_match_score.experience];
+        insightsChart.update();
+        
+        // Update Radar Labels
+        const lblMatch = document.getElementById('radar-lbl-match');
+        if (lblMatch) lblMatch.textContent = newOverall + "%";
+        
+        const lblTech = document.getElementById('radar-lbl-tech');
+        if (lblTech) lblTech.textContent = newTechnical + "%";
+        
+        const lblReadiness = document.getElementById('radar-lbl-readiness');
+        if (lblReadiness) lblReadiness.textContent = newOverallReadiness + "%";
+
+        // Update Skill Gap Analysis container badges dynamically
+        const matchedContainer = document.getElementById('matched-skills-container');
+        const missingContainer = document.getElementById('missing-skills-container');
+        const recommendedContainer = document.getElementById('recommended-skills-container');
+        
+        if (matchedContainer && data.skill_gap && data.skill_gap.matched_skills) {
+            matchedContainer.innerHTML = data.skill_gap.matched_skills.map(skill => 
+                `<span class="badge bg-success text-dark px-3 py-2 font-poppins">${skill}</span>`
+            ).join('');
+        }
+        
+        if (missingContainer && data.skill_gap && data.skill_gap.missing_skills) {
+            if (data.skill_gap.missing_skills.length > 0) {
+                missingContainer.innerHTML = data.skill_gap.missing_skills.map(skill => 
+                    `<span class="badge bg-danger text-light px-3 py-2 font-poppins">${skill}</span>`
+                ).join('');
+            } else {
+                missingContainer.innerHTML = `<span class="text-muted small">None! You match all required skills.</span>`;
+            }
+        }
+        
+        if (recommendedContainer && data.skill_gap && data.skill_gap.recommended_skills) {
+            recommendedContainer.innerHTML = data.skill_gap.recommended_skills.map(skill => 
+                `<span class="badge bg-dark border text-muted px-3 py-2 font-poppins"><i class="bi bi-plus me-1" style="color: var(--accent-color);"></i> ${skill}</span>`
+            ).join('');
+        }
+
+        // Update modal checkboxes to reflect current simulated skills status
+        document.querySelectorAll('.sim-skill-checkbox').forEach(cb => {
+            if (data.skill_gap.matched_skills.includes(cb.value)) {
+                cb.checked = true;
+            } else {
+                cb.checked = false;
+            }
+        });
+    }
+
+    function setSimBadge(targetId, diff) {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        if (diff > 0) {
+            el.innerHTML = `<span class="badge sim-badge">+${diff}% Simulated</span>`;
+        } else {
+            el.innerHTML = '';
+        }
+    }
+</script>
+{% endblock %}

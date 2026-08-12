@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body { 
+        background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(23, 23, 23, 0.95)), url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); 
+    }
+    .profile-card {
+        background: rgba(23, 23, 23, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .profile-header {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .section-title {
+        color: var(--accent-color);
+        font-weight: 600;
+        border-bottom: 1px solid rgba(20, 184, 166, 0.2);
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('client_dashboard') }}">Client Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Freelancer Profile</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center mb-5">
+    <div class="col-lg-9">
+        <div class="profile-card p-5 text-start">
+            
+            <!-- Header Card Section -->
+            <div class="profile-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div class="d-flex align-items-center">
+                    <div class="me-4 d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0" style="width: 80px; height: 80px; background: rgba(20, 184, 166, 0.15); border: 2px solid var(--accent-color); box-shadow: 0 0 15px rgba(20, 184, 166, 0.3);">
+                        <i class="bi bi-person-badge-fill text-white" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-outfit text-white mb-1">{{ freelancer['name'] or 'Freelancer Profile' }}</h2>
+                        <h5 class="text-light fw-normal mb-2">{{ freelancer['headline'] or 'Technical Freelancer' }}</h5>
+                        <div class="text-muted small">
+                            {% if freelancer['location'] %}
+                                <span class="me-3"><i class="bi bi-geo-alt-fill me-1" style="color: var(--accent-color);"></i> {{ freelancer['location'] }}</span>
+                            | {% endif %}
+                            <span class="ms-1 me-3"><i class="bi bi-envelope-fill me-1" style="color: var(--accent-color);"></i> {{ freelancer['username'] }}</span>
+                            {% if freelancer['phone'] %}
+                            | <span class="ms-1"><i class="bi bi-telephone-fill me-1" style="color: var(--accent-color);"></i> {{ freelancer['phone'] }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="text-lg-end">
+                    {% if freelancer['resume_file'] %}
+                        <a href="{{ url_for('serve_upload', filename='resumes/' + freelancer['resume_file']) }}" target="_blank" class="btn btn-primary" style="background-color: var(--accent-color); border: none;">
+                            <i class="bi bi-file-pdf me-1"></i> View Resume PDF
+                        </a>
+                    {% else %}
+                        <button class="btn btn-secondary" disabled>No Resume PDF Uploaded</button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Profile Info Blocks -->
+            <div class="row g-4">
+                
+                <!-- Summary / Bio -->
+                <div class="col-12">
+                    <h5 class="section-title font-poppins"><i class="bi bi-chat-left-text-fill me-2"></i> Professional Summary</h5>
+                    <p class="text-light" style="line-height: 1.7; white-space: pre-line;">{{ freelancer['bio'] or 'No bio provided.' }}</p>
+                </div>
+                
+                <!-- Skills -->
+                <div class="col-12">
+                    <h5 class="section-title font-poppins"><i class="bi bi-tags-fill me-2"></i> Core Skills & Technologies</h5>
+                    {% if freelancer['skills'] %}
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for skill in freelancer['skills'].split(',') if skill.strip() %}
+                                <span class="badge px-3 py-2" style="background: rgba(20, 184, 166, 0.15) !important; color: var(--accent-color) !important; border: 1px solid rgba(20, 184, 166, 0.3); font-size: 0.9rem;">
+                                    {{ skill.strip() }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted small">No core skills explicitly specified.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Professional Experience -->
+                <div class="col-md-6">
+                    <h5 class="section-title font-poppins"><i class="bi bi-briefcase-fill me-2"></i> Work Experience</h5>
+                    <div class="text-light p-3 rounded" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.05); white-space: pre-line; line-height: 1.6;">{{ freelancer['experience'] or 'Not specified.' }}</div>
+                </div>
+
+                <!-- Education -->
+                <div class="col-md-6">
+                    <h5 class="section-title font-poppins"><i class="bi bi-mortarboard-fill me-2"></i> Education</h5>
+                    <div class="text-light p-3 rounded" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.05); white-space: pre-line; line-height: 1.6;">{{ freelancer['education'] or 'Not specified.' }}</div>
+                </div>
+
+                <!-- Key Projects -->
+                <div class="col-md-6">
+                    <h5 class="section-title font-poppins"><i class="bi bi-kanban-fill me-2"></i> Projects</h5>
+                    <div class="text-light p-3 rounded" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.05); white-space: pre-line; line-height: 1.6;">{{ freelancer['projects'] or 'Not specified.' }}</div>
+                </div>
+
+                <!-- Certifications & Achievements -->
+                <div class="col-md-6">
+                    <h5 class="section-title font-poppins"><i class="bi bi-award-fill me-2"></i> Certifications & Achievements</h5>
+                    <div class="text-light p-3 rounded" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.05); white-space: pre-line; line-height: 1.6;">{{ freelancer['certifications'] or 'Not specified.' }}</div>
+                </div>
+
+                <!-- Additional Metadata -->
+                <div class="col-12 mt-4 pt-3 border-top" style="border-color: rgba(255,255,255,0.1);">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center text-muted small">
+                        <div>
+                            {% if freelancer['social_links'] %}
+                                <span class="me-3"><i class="bi bi-link-45deg me-1"></i> <strong>Portfolio/Socials:</strong> {{ freelancer['social_links'] }}</span>
+                            {% endif %}
+                            {% if freelancer['languages'] %}
+                                <span><i class="bi bi-translate me-1"></i> <strong>Languages:</strong> {{ freelancer['languages'] }}</span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <span>Candidate since: {{ freelancer['created_at'].split(' ')[0] if freelancer['created_at'] else 'N/A' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
