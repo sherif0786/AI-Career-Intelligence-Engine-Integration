@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Details & AI Candidates - SemantiHire</title>
+    <!-- Fonts & CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Unbounded:wght@400;700;800;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #171717;
+            --accent-color: #14b8a6;
+            --accent-hover: #0f766e;
+            --accent-alt: #2dd4bf;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --glass-bg: rgba(23, 23, 23, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(23, 23, 23, 0.95)), url('https://images.unsplash.com/photo-1507679799987-c73779587ccf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        @media (min-width: 992px) {
+            .main-wrapper { margin-left: 280px; }
+        }
+        .sidebar-link {
+            color: #94a3b8;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: #ffffff;
+            background: rgba(255,255,255,0.08);
+        }
+        .premium-logo {
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-size: 1.35rem;
+            background: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .premium-logo-alt {
+            color: #cbd5e1;
+            -webkit-text-fill-color: #cbd5e1;
+        }
+        .card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border-color: rgba(20, 184, 166, 0.4);
+        }
+        .ai-badge {
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+            color: #111827;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex flex-column flex-lg-row min-vh-100">
+        <!-- Sidebar Containers -->
+        <div id="sidebar-container"></div>
+        <div id="mobile-nav-container"></div>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper flex-grow-1 d-flex flex-column">
+            <div id="alert-container" class="container pt-3"></div>
+
+            <div class="container py-4 fade-in">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="index.html" style="color: var(--accent-color);">Home</a></li>
+                        <li class="breadcrumb-item"><a href="client_dashboard.html" style="color: var(--accent-color);">Client Dashboard</a></li>
+                        <li class="breadcrumb-item active text-muted" id="breadcrumbJobTitle" aria-current="page">Job Details</li>
+                    </ol>
+                </nav>
+
+                <a href="client_dashboard.html" class="back-btn text-muted text-decoration-none d-inline-block mb-3">&larr; Back to Dashboard</a>
+
+                <!-- Job Info Card -->
+                <div id="jobCardContainer" class="card mb-5 p-3" style="background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 16px;">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-info" role="status"></div>
+                        <p class="text-muted small mt-2">Loading job details...</p>
+                    </div>
+                </div>
+
+                <!-- AI Candidates Header -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="font-outfit text-white mb-0">AI Shortlisted Candidates</h4>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge ai-badge px-3 py-2">⚡ AI Screened</span>
+                        <span id="javaApiSyncStatus"></span>
+                    </div>
+                </div>
+                <p class="text-muted small mb-4">Displaying only candidates who met the 75% AI match threshold. Exact percentages are hidden to ensure unbiased manual review by the hiring team.</p>
+
+                <!-- Candidates List -->
+                <div id="candidatesListContainer">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-info" role="status"></div>
+                        <p class="text-muted small mt-2">Retrieving screened candidates from Core Java REST API...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer & Modals -->
+            <div id="footer-container"></div>
+            <div id="modals-container"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/api.js"></script>
+    <script src="/web/js/layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const jobId = urlParams.get('job_id') || urlParams.get('id');
+
+            if (!jobId) {
+                showAlert('No Job ID specified in URL.', 'danger');
+                document.getElementById('jobCardContainer').innerHTML = '<div class="alert alert-danger">Missing Job ID parameter.</div>';
+                return;
+            }
+
+            await loadJobAndCandidates(jobId);
+        });
+
+        async function loadJobAndCandidates(jobId) {
+            const jobCard = document.getElementById('jobCardContainer');
+            const candidatesCard = document.getElementById('candidatesListContainer');
+            const syncStatus = document.getElementById('javaApiSyncStatus');
+
+            try {
+                // 1. Load Job Details
+                const jobRes = await AIJobScreeningApi.getJob(jobId);
+                if (jobRes.ok && jobRes.data && jobRes.data.job) {
+                    const job = jobRes.data.job;
+                    document.getElementById('breadcrumbJobTitle').innerText = job.title;
+
+                    jobCard.innerHTML = `
+                    <div class="card-body">
+                        <h2 class="font-outfit text-white mb-3">${escapeHtml(job.title)}</h2>
+                        <div class="mb-3">
+                            <span class="badge bg-dark border text-muted px-2 py-1 me-2"><i class="bi bi-building me-1"></i> ${escapeHtml(job.company_name || 'N/A')}</span>
+                            <span class="badge bg-dark border text-muted px-2 py-1 me-2">${escapeHtml(job.experience || 'Any Exp')}</span>
+                            <span class="badge bg-dark border text-muted px-2 py-1">${escapeHtml(job.budget || 'Negotiable')}</span>
+                        </div>
+                        <p class="mb-2"><strong>Required Skills:</strong> <span style="color: var(--accent-color);">${escapeHtml(job.required_skills || 'N/A')}</span></p>
+                        <div class="mb-0 text-muted small lh-lg">${job.description || ''}</div>
+                    </div>
+                    `;
+                } else {
+                    jobCard.innerHTML = `<div class="alert alert-danger">${jobRes.error || 'Job not found.'}</div>`;
+                }
+
+                // 2. Load Shortlisted Candidates
+                const user = AIJobScreeningApi.getUser();
+                const clientId = user ? user.id : null;
+                const candRes = await AIJobScreeningApi.getShortlistedCandidates(jobId, clientId);
+
+                if (candRes.ok && candRes.data) {
+                    const candidates = candRes.data.candidates || [];
+                    const count = candRes.data.count !== undefined ? candRes.data.count : candidates.length;
+
+                    if (syncStatus) {
+                        syncStatus.innerHTML = `<span class="badge bg-success" style="font-size: 0.8rem;"><i class="bi bi-cpu me-1"></i> Java Engine Live (${count} verified)</span>`;
+                    }
+
+                    if (candidates.length > 0) {
+                        let cHtml = '<div class="row">';
+                        candidates.forEach(cand => {
+                            const resumeFile = cand.resume_filename || cand.resume_file || '';
+                            const resumeLink = resumeFile ? `/uploads/${encodeURIComponent(resumeFile)}` : '#';
+
+                            cHtml += `
+                            <div class="col-md-12 mb-3">
+                                <div class="card card-hover" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-left: 4px solid var(--accent-color); border-radius: 12px;">
+                                    <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center p-4 gap-3">
+                                        <div>
+                                            <h5 class="card-title font-outfit text-white mb-1">${escapeHtml(cand.name || cand.candidate_name)}</h5>
+                                            <p class="text-muted small mb-2">${escapeHtml(cand.email || '')}</p>
+                                            <div style="background: rgba(255,255,255,0.05); border-radius: 6px; padding: 6px 12px; display: inline-block;">
+                                                <small><strong>Matched Found:</strong> <span class="text-white">${escapeHtml(cand.matched_skills || 'Profile matched required stack')}</span></small>
+                                            </div>
+                                        </div>
+                                        <div class="text-start text-md-end">
+                                            <span class="badge bg-warning text-dark mb-2 d-inline-block" style="box-shadow: 0 0 10px rgba(251, 191, 36, 0.3);">Shortlisted</span>
+                                            <div>
+                                                ${cand.freelancer_id ? `<a href="view_freelancer_profile.html?freelancer_id=${cand.freelancer_id}" class="btn btn-sm btn-primary me-2" style="background-color: var(--accent-color); border: none;">View Profile</a>` : ''}
+                                                ${resumeFile ? `<a href="${resumeLink}" target="_blank" class="btn btn-sm btn-outline-light"><i class="bi bi-file-earmark-pdf me-1"></i> View Resume PDF</a>` : ''}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+                        });
+                        cHtml += '</div>';
+                        candidatesCard.innerHTML = cHtml;
+                    } else {
+                        candidatesCard.innerHTML = `
+                        <div class="card p-5 text-center mt-3" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px;">
+                            <h2 class="mb-3">⏳</h2>
+                            <h4 class="font-outfit text-white">No shortlisted candidates yet</h4>
+                            <p class="text-muted mb-0">Applications that fail to meet the 75% AI threshold are automatically filtered out.</p>
+                        </div>
+                        `;
+                    }
+                } else {
+                    candidatesCard.innerHTML = `<div class="alert alert-danger">${candRes.error || 'Failed to fetch shortlisted candidates.'}</div>`;
+                }
+
+            } catch (err) {
+                candidatesCard.innerHTML = `<div class="alert alert-danger">Error: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Dashboard - SemantiHire</title>
+    <!-- Fonts & CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Unbounded:wght@400;700;800;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #171717;
+            --accent-color: #14b8a6;
+            --accent-hover: #0f766e;
+            --accent-alt: #2dd4bf;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --glass-bg: rgba(23, 23, 23, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(2, 6, 23, 0.85), rgba(2, 6, 23, 0.95)), url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        @media (min-width: 992px) {
+            .main-wrapper { margin-left: 280px; }
+        }
+        .sidebar-link {
+            color: #94a3b8;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: #ffffff;
+            background: rgba(255,255,255,0.08);
+        }
+        .premium-logo {
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-size: 1.35rem;
+            background: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .premium-logo-alt {
+            color: #cbd5e1;
+            -webkit-text-fill-color: #cbd5e1;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border-color: rgba(20, 184, 166, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex flex-column flex-lg-row min-vh-100">
+        <!-- Sidebar Containers -->
+        <div id="sidebar-container"></div>
+        <div id="mobile-nav-container"></div>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper flex-grow-1 d-flex flex-column">
+            <div id="alert-container" class="container pt-3"></div>
+
+            <div class="container py-4 fade-in">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="index.html" style="color: var(--accent-color);">Home</a></li>
+                        <li class="breadcrumb-item active text-muted" aria-current="page">Client Dashboard</li>
+                    </ol>
+                </nav>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="font-outfit text-white mb-1">Client Dashboard</h2>
+                        <p class="text-muted small mb-0">Manage posted roles and review AI-screened candidate shortlists.</p>
+                    </div>
+                    <a href="post_job.html" class="btn btn-primary px-4 shadow-sm" style="background-color: var(--accent-color); border: none;">
+                        <i class="bi bi-plus-lg me-1"></i> Post New Job
+                    </a>
+                </div>
+
+                <div id="jobsListContainer">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-info" role="status"></div>
+                        <p class="text-muted small mt-2">Loading client job listings...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer & Modals -->
+            <div id="footer-container"></div>
+            <div id="modals-container"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/api.js"></script>
+    <script src="/web/js/layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+            if (!protectRoute('client')) return;
+            await loadClientJobs();
+        });
+
+        async function loadClientJobs() {
+            const container = document.getElementById('jobsListContainer');
+            try {
+                const res = await AIJobScreeningApi.getMyJobs();
+                if (res.ok && res.data && res.data.jobs) {
+                    const jobs = res.data.jobs;
+                    if (jobs.length > 0) {
+                        let html = '<div class="row">';
+                        jobs.forEach(job => {
+                            const desc = stripHtml(job.description || '').substring(0, 140) + '...';
+                            html += `
+                            <div class="col-md-6 mb-4">
+                                <div class="card card-hover h-100 p-2" style="background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 16px;">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h4 class="card-title font-outfit text-white mb-0">${escapeHtml(job.title)}</h4>
+                                            <span class="badge bg-dark border text-muted">${escapeHtml(job.company_name || 'My Company')}</span>
+                                        </div>
+                                        <div class="mb-3">
+                                            <span class="badge bg-dark border text-muted px-2 py-1 me-2">${escapeHtml(job.experience || 'Any Exp')}</span>
+                                            <span class="badge bg-dark border text-muted px-2 py-1">${escapeHtml(job.budget || 'Negotiable')}</span>
+                                        </div>
+                                        <p class="card-text text-muted mb-2 small"><strong>Required:</strong> <span style="color: var(--accent-color);">${escapeHtml(job.required_skills || 'N/A')}</span></p>
+                                        <p class="card-text text-muted small flex-grow-1">${escapeHtml(desc)}</p>
+                                        
+                                        <a href="job_details.html?job_id=${job.id}" class="btn btn-outline-light btn-sm mt-3 w-100">
+                                            <i class="bi bi-person-lines-fill me-1"></i> View AI Shortlist &rarr;
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+                        });
+                        html += '</div>';
+                        container.innerHTML = html;
+                    } else {
+                        container.innerHTML = `
+                        <div class="card p-5 text-center mt-4" style="background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px;">
+                            <h2 class="mb-3">📭</h2>
+                            <h4 class="font-outfit text-white">No active jobs</h4>
+                            <p class="text-muted">You haven't posted any freelance roles yet.</p>
+                            <a href="post_job.html" class="btn btn-primary mt-2 mx-auto" style="width: 200px; background-color: var(--accent-color); border: none;">Post your first job</a>
+                        </div>
+                        `;
+                    }
+                } else {
+                    container.innerHTML = `<div class="alert alert-danger">${res.error || 'Failed to load your jobs.'}</div>`;
+                }
+            } catch (err) {
+                container.innerHTML = `<div class="alert alert-danger">Error: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function stripHtml(html) {
+            const tmp = document.createElement("DIV");
+            tmp.innerHTML = html;
+            return tmp.textContent || tmp.innerText || "";
+        }
+    </script>
+</body>
+</html>

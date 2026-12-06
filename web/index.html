@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SemantiHire - AI-Powered Resume Screening & Career Intelligence</title>
+    <!-- Google Fonts: Outfit, Plus Jakarta Sans, Space Grotesk, Unbounded -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Unbounded:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root {
+            --font-heading: 'Outfit', -apple-system, sans-serif;
+            --font-body: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            --font-tech: 'Space Grotesk', monospace;
+            --font-logo: 'Unbounded', sans-serif;
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #171717;
+            --accent-color: #14b8a6;
+            --accent-hover: #0f766e;
+            --accent-alt: #2dd4bf;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(23, 23, 23, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @media (min-width: 992px) {
+            .main-wrapper { margin-left: 280px; width: calc(100% - 280px); }
+        }
+
+        .sidebar-link {
+            color: #94a3b8;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            font-family: var(--font-body);
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: #ffffff;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .premium-logo {
+            font-family: var(--font-logo);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-size: 1.35rem;
+            background: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .premium-logo-alt {
+            color: #cbd5e1;
+            -webkit-text-fill-color: #cbd5e1;
+        }
+
+        /* Responsive Fullscreen Swiper */
+        .fullscreen-swiper {
+            height: 100vh;
+            width: 100%;
+        }
+        @media (max-width: 991px) {
+            .fullscreen-swiper {
+                height: calc(100vh - 66px);
+            }
+        }
+
+        .custom-slide {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
+            perspective: 1000px;
+            will-change: transform;
+            height: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            position: relative;
+        }
+
+        .slide-1 { background-image: url('https://images.unsplash.com/photo-1573164713988-8665fc963095?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=70'); }
+        .slide-2 { background-image: url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=70'); }
+        .slide-trust { background-image: url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=70'); }
+        .slide-4 { background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=70'); }
+
+        .slide-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.88) 0%, rgba(23, 23, 23, 0.75) 100%);
+            z-index: 0;
+        }
+
+        /* Typography Hierarchy Upgrades */
+        .hero-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.6rem, 5vw, 4.25rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: 1.12;
+            color: #ffffff;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-body);
+            font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+            line-height: 1.7;
+            color: #cbd5e1;
+            font-weight: 400;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-bullets {
+            font-family: var(--font-body);
+            font-size: 1.05rem;
+            color: #e2e8f0;
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.2rem, 3.8vw, 3.1rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+
+        .card-title-lg {
+            font-family: var(--font-heading);
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: #ffffff;
+        }
+
+        .font-tech {
+            font-family: var(--font-tech);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        /* Interactive Marquee */
+        @keyframes scrollMarquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.25rem 0;
+            position: relative;
+            background: rgba(23, 23, 23, 0.55);
+            border: 1px solid rgba(20, 184, 166, 0.25);
+            border-radius: 100px;
+            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: scrollMarquee 22s linear infinite;
+        }
+        .marquee-container:hover .marquee-content {
+            animation-play-state: paused;
+        }
+        .marquee-item {
+            display: inline-flex;
+            align-items: center;
+            font-size: 1.9rem;
+            color: #94a3b8;
+            margin: 0 2.25rem;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .marquee-item:hover, .marquee-item.highlighted {
+            color: #ffffff;
+            transform: scale(1.12);
+        }
+        .marquee-item i {
+            font-size: 2.2rem;
+            margin-right: 0.65rem;
+            color: var(--accent-color);
+        }
+
+        /* Interactive 3D Tilt Cards */
+        .tilt-card {
+            background: rgba(23, 23, 23, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.35s ease, border-color 0.35s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .tilt-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+        .tilt-card:hover::before {
+            left: 100%;
+        }
+        .tilt-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(20, 184, 166, 0.25);
+            border-color: rgba(20, 184, 166, 0.5);
+        }
+        .tilt-card.active-step {
+            border-color: var(--accent-alt) !important;
+            box-shadow: 0 0 30px rgba(45, 212, 191, 0.35) !important;
+            background: rgba(23, 23, 23, 0.85) !important;
+        }
+
+        /* Interactive Buttons */
+        .interactive-btn {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+        .interactive-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.4);
+        }
+        .interactive-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Swiper Indicators */
+        .swiper-pagination-bullet {
+            background: rgba(255,255,255,0.4);
+            width: 10px;
+            height: 10px;
+            transition: all 0.3s ease;
+        }
+        .swiper-pagination-bullet-active {
+            background: var(--accent-color);
+            box-shadow: 0 0 14px var(--accent-color);
+            width: 26px;
+            border-radius: 6px;
+        }
+
+        /* Floating Slide Quick-Nav Dock */
+        .slide-dock {
+            position: fixed;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(23, 23, 23, 0.7);
+            backdrop-filter: blur(12px);
+            padding: 10px 8px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        @media (max-width: 991px) {
+            .slide-dock { display: none; }
+        }
+        .dock-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+        .dock-btn:hover, .dock-btn.active {
+            background: var(--accent-color);
+            color: #ffffff;
+            box-shadow: 0 0 15px var(--accent-color);
+        }
+        .dock-tooltip {
+            position: absolute;
+            right: 48px;
+            background: #171717;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-family: var(--font-body);
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dock-btn:hover .dock-tooltip {
+            opacity: 1;
+        }
+
+        /* Interactive Skills Pills in Simulator */
+        .skill-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-family: var(--font-tech);
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+        }
+        .skill-pill:hover {
+            border-color: var(--accent-color);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+        .skill-pill.active {
+            background: rgba(20, 184, 166, 0.25);
+            border-color: var(--accent-color);
+            color: var(--accent-alt);
+            box-shadow: 0 0 12px rgba(20, 184, 166, 0.35);
+        }
+
+        /* Pulse scan animation */
+        @keyframes scanGlow {
+            0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.6); }
+            70% { box-shadow: 0 0 0 15px rgba(20, 184, 166, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+        }
+        .scanning-pulse {
+            animation: scanGlow 1.2s infinite;
+        }
+
+        /* Stat cards in Slide 3 */
+        .stat-badge-card {
+            background: rgba(23, 23, 23, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.25rem 1.75rem;
+            transition: all 0.3s ease;
+        }
+        .stat-badge-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 20px rgba(20, 184, 166, 0.2);
+        }
+
+        /* Category Filter Pills */
+        .filter-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #94a3b8;
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-family: var(--font-body);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .filter-pill:hover, .filter-pill.active {
+            background: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(20, 184, 166, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex flex-column flex-lg-row min-vh-100">
+        <!-- Sidebar Containers -->
+        <div id="sidebar-container"></div>
+        <div id="mobile-nav-container"></div>
+
+        <!-- Floating Slide Quick-Nav Dock -->
+        <div class="slide-dock">
+            <button class="dock-btn active" id="dockSlide0" onclick="goToSlide(0)" title="Hero">
+                <i class="bi bi-house-door-fill"></i>
+                <span class="dock-tooltip">1. Platform Hero</span>
+            </button>
+            <button class="dock-btn" id="dockSlide1" onclick="goToSlide(1)" title="How it Works">
+                <i class="bi bi-gear-wide-connected"></i>
+                <span class="dock-tooltip">2. AI Screening Engine</span>
+            </button>
+            <button class="dock-btn" id="dockSlide2" onclick="goToSlide(2)" title="Partners">
+                <i class="bi bi-buildings-fill"></i>
+                <span class="dock-tooltip">3. Enterprise Partners</span>
+            </button>
+            <button class="dock-btn" id="dockSlide3" onclick="goToSlide(3)" title="Get Started">
+                <i class="bi bi-rocket-takeoff-fill"></i>
+                <span class="dock-tooltip">4. Access Modules</span>
+            </button>
+        </div>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper flex-grow-1 d-flex flex-column">
+            <div id="alert-container" class="container"></div>
+
+            <div class="container-fluid p-0">
+                <!-- Swiper with Vertical Navigation -->
+                <div class="swiper mySwiper w-100 m-0 fullscreen-swiper" style="position: relative; overflow: hidden; isolation: isolate; transform: translateZ(0); clip-path: inset(0);">
+                    <div class="swiper-wrapper">
+                        
+                        <!-- Slide 1: Welcome / Hero with Interactive AI Match Simulator -->
+                        <div class="swiper-slide custom-slide slide-1 d-flex align-items-center justify-content-center px-3 px-md-5">
+                            <div class="slide-overlay"></div>
+                            <div class="row align-items-center w-100 position-relative z-1 container mx-auto my-auto py-4">
+                                <!-- Left Column: Typography & CTAs -->
+                                <div class="col-lg-6 pe-lg-4 text-start">
+                                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: rgba(20, 184, 166, 0.15); border: 1px solid rgba(20, 184, 166, 0.4);">
+                                        <span class="rounded-circle bg-success" style="width: 8px; height: 8px;"></span>
+                                        <span class="font-tech small text-white" style="letter-spacing: 0.5px;">CORE JAVA REST + GEMINI AI</span>
+                                    </div>
+                                    <h1 class="hero-title">
+                                        The Future of <br/><span class="gradient-text">Technical Hiring</span>.
+                                    </h1>
+                                    <p class="hero-subtitle">
+                                        Precision semantic screening driven by lightweight Core Java REST APIs and Google Gemini AI. Eliminate resume guesswork and connect top 1% engineers with high-growth teams instantly.
+                                    </p>
+                                    <ul class="list-unstyled hero-bullets mb-4 text-start">
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-alt);"></i> <strong>Instant Algorithmic Shortlisting:</strong> Top 1% curated in seconds.</li>
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-alt);"></i> <strong>Semantic Keyword Density:</strong> Deep capability and gap parsing.</li>
+                                        <li><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-alt);"></i> <strong>Core Java Engine:</strong> Zero-framework, ultra-low latency architecture.</li>
+                                    </ul>
+                                    <div class="d-flex flex-wrap gap-3">
+                                        <a href="register.html" class="btn btn-primary btn-lg px-4 shadow-lg interactive-btn" style="background-color: var(--accent-color); border: none;">Get Started Now <i class="bi bi-arrow-right ms-1"></i></a>
+                                        <a href="login.html" class="btn btn-outline-light btn-lg px-4 interactive-btn">Login to Dashboard</a>
+                                    </div>
+                                </div>
+
+                                <!-- Right Column: LIVE Interactive AI Match Simulator Widget -->
+                                <div class="col-lg-6 mt-5 mt-lg-0 position-relative">
+                                    <div class="floating-element" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; height: 100%; background: var(--accent-alt); filter: blur(140px); opacity: 0.3; z-index: -1;"></div>
+                                    
+                                    <div class="interactive-simulator-card p-4 rounded-4" style="background: rgba(23, 23, 23, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(20, 184, 166, 0.4); box-shadow: 0 25px 60px rgba(0,0,0,0.7), 0 0 35px rgba(20, 184, 166, 0.2); max-width: 530px; margin: 0 auto; text-align: left;">
+                                        <!-- Top terminal bar -->
+                                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="rounded-circle" style="width: 10px; height: 10px; background: #ef4444;"></span>
+                                                <span class="rounded-circle" style="width: 10px; height: 10px; background: #f59e0b;"></span>
+                                                <span class="rounded-circle" style="width: 10px; height: 10px; background: #10b981;"></span>
+                                                <span class="text-white-50 ms-2 font-tech" style="font-size: 0.75rem; letter-spacing: 0.5px;">LIVE AI MATCH ENGINE</span>
+                                            </div>
+                                            <span class="badge" style="background: rgba(20, 184, 166, 0.2); color: var(--accent-alt); border: 1px solid rgba(20, 184, 166, 0.4); font-size: 0.72rem;">
+                                                <i class="bi bi-cpu-fill me-1"></i> Java Port 8081
+                                            </span>
+                                        </div>
+
+                                        <!-- Candidate switcher tabs -->
+                                        <div class="d-flex gap-2 mb-3">
+                                            <button type="button" class="btn btn-sm candidate-tab-btn active px-3 py-1 rounded-pill" id="tabAlice" onclick="selectCandidate('alice')" style="font-size: 0.8rem; font-weight: 600; background: var(--accent-color); color: white;">
+                                                <i class="bi bi-person-fill me-1"></i> Alice Sharma (Senior Backend)
+                                            </button>
+                                            <button type="button" class="btn btn-sm candidate-tab-btn px-3 py-1 rounded-pill text-white-50" id="tabAlex" onclick="selectCandidate('alex')" style="font-size: 0.8rem; font-weight: 600; background: rgba(255,255,255,0.06);">
+                                                <i class="bi bi-person me-1"></i> Marcus Vance (Cloud / AI)
+                                            </button>
+                                        </div>
+
+                                        <!-- Score & Verdict Display -->
+                                        <div class="p-3 rounded-3 mb-3 d-flex align-items-center justify-content-between" style="background: rgba(10, 10, 10, 0.65); border: 1px solid rgba(255,255,255,0.08);">
+                                            <div>
+                                                <div class="text-white-50 font-tech" style="font-size: 0.75rem; text-transform: uppercase;">Real-Time Match Score</div>
+                                                <div class="d-flex align-items-baseline gap-2 mt-1">
+                                                    <span class="font-display fw-bold display-6 text-white" id="liveMatchScore">96%</span>
+                                                    <span class="badge bg-success" id="liveMatchVerdict" style="font-size: 0.75rem;"><i class="bi bi-check-circle me-1"></i> Top 1% Shortlisted</span>
+                                                </div>
+                                                <small class="text-muted" id="liveMatchSubtitle" style="font-size: 0.75rem;">Semantic similarity: 0.962 | 6/6 core keywords matched</small>
+                                            </div>
+                                            <!-- Animated Circular Gauge -->
+                                            <div class="position-relative d-flex align-items-center justify-content-center" style="width: 68px; height: 68px;">
+                                                <svg width="68" height="68" viewBox="0 0 68 68">
+                                                    <circle cx="34" cy="34" r="28" stroke="rgba(255,255,255,0.1)" stroke-width="5" fill="none"/>
+                                                    <circle id="liveGaugeCircle" cx="34" cy="34" r="28" stroke="#14b8a6" stroke-width="5" fill="none" stroke-dasharray="175.92" stroke-dashoffset="7.0" stroke-linecap="round" style="transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.6s ease;"/>
+                                                </svg>
+                                                <i class="bi bi-lightning-charge-fill position-absolute text-warning" style="font-size: 1.25rem;"></i>
+                                            </div>
+                                        </div>
+
+                                        <!-- Interactive Skills Cloud - Click to Toggle! -->
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="text-white small fw-bold font-tech" style="font-size: 0.8rem;">TEST SKILLS (Click to toggle & watch score adapt):</span>
+                                                <span class="badge bg-secondary" style="font-size: 0.68rem;">Interactive</span>
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-2" id="skillsContainer">
+                                                <!-- Dynamically populated skills chips -->
+                                            </div>
+                                        </div>
+
+                                        <!-- Live Simulation CTA -->
+                                        <button type="button" class="btn btn-sm w-100 py-2 d-flex align-items-center justify-content-center gap-2" id="btnSimulateScan" onclick="triggerSimulationPulse()" style="background: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%); color: white; font-weight: 600; border-radius: 8px; border: none; font-size: 0.85rem; box-shadow: 0 4px 15px rgba(20, 184, 166, 0.3);">
+                                            <i class="bi bi-arrow-repeat" id="simIcon"></i> Simulate AI Screening Match
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 2: How it Works (Interactive 3D Stages) -->
+                        <div class="swiper-slide custom-slide slide-2 d-flex flex-column align-items-center justify-content-center px-3 px-md-5">
+                            <div class="slide-overlay"></div>
+                            <div class="position-relative z-1 w-100 container mx-auto my-auto py-4 d-flex flex-column justify-content-center align-items-center">
+                                <div class="text-center mb-4">
+                                    <span class="badge px-3 py-1 rounded-pill mb-2 font-tech" style="background: rgba(45, 212, 191, 0.15); color: var(--accent-alt); border: 1px solid rgba(45, 212, 191, 0.3);">PIPELINE ARCHITECTURE</span>
+                                    <h2 class="section-title">How the Engine Works</h2>
+                                    <p class="text-muted small mb-0">Hover or click any stage to explore the algorithmic pipeline.</p>
+                                </div>
+
+                                <div class="row w-100 justify-content-center g-4">
+                                    <div class="col-md-4">
+                                        <div class="tilt-card p-4 h-100 active-step" id="stepCard1" onclick="highlightStep(1)">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <span class="display-5">📝</span>
+                                                <span class="badge bg-secondary font-tech">Stage 01</span>
+                                            </div>
+                                            <h4 class="card-title-lg mb-2">1. Define the Need</h4>
+                                            <p class="text-muted small mb-3">Recruiters specify precise tech stacks, experience tiers, and deliverables.</p>
+                                            <ul class="list-unstyled text-light small mb-0">
+                                                <li class="mb-2"><i class="bi bi-check2-circle text-primary me-2"></i> Specify exact technical stack.</li>
+                                                <li class="mb-2"><i class="bi bi-check2-circle text-primary me-2"></i> Set minimum experience thresholds.</li>
+                                                <li><i class="bi bi-check2-circle text-primary me-2"></i> Outline critical project deliverables.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="tilt-card p-4 h-100" id="stepCard2" onclick="highlightStep(2)">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <span class="display-5">🧠</span>
+                                                <span class="badge bg-secondary font-tech">Stage 02</span>
+                                            </div>
+                                            <h4 class="card-title-lg mb-2">2. AI Analysis</h4>
+                                            <p class="text-muted small mb-3">Core Java REST API streams resume text to Gemini AI for deep semantic extraction.</p>
+                                            <ul class="list-unstyled text-light small mb-0">
+                                                <li class="mb-2"><i class="bi bi-cpu text-info me-2"></i> Extracts structured data from PDFs.</li>
+                                                <li class="mb-2"><i class="bi bi-cpu text-info me-2"></i> Computes multi-dimensional keyword density.</li>
+                                                <li><i class="bi bi-cpu text-info me-2"></i> Accurately scores candidate profiles.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="tilt-card p-4 h-100" id="stepCard3" onclick="highlightStep(3)">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <span class="display-5">🎯</span>
+                                                <span class="badge bg-secondary font-tech">Stage 03</span>
+                                            </div>
+                                            <h4 class="card-title-lg mb-2">3. Curated Shortlist</h4>
+                                            <p class="text-muted small mb-3">Instant automated scoring forwards top verified individuals to the client team.</p>
+                                            <ul class="list-unstyled text-light small mb-0">
+                                                <li class="mb-2"><i class="bi bi-star-fill text-warning me-2"></i> Receives top-matched individuals.</li>
+                                                <li class="mb-2"><i class="bi bi-star-fill text-warning me-2"></i> Automates preliminary screening.</li>
+                                                <li><i class="bi bi-star-fill text-warning me-2"></i> Forwards only elite talent for review.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 3: Trusted by Industry Leaders (Interactive Filter & Live Stats) -->
+                        <div class="swiper-slide custom-slide slide-trust d-flex flex-column align-items-center justify-content-center px-3 px-md-5">
+                            <div class="slide-overlay"></div>
+                            <div class="position-relative z-1 w-100 container mx-auto my-auto py-4 d-flex flex-column justify-content-center align-items-center text-center">
+                                <span class="badge px-3 py-1 rounded-pill mb-2 font-tech" style="background: rgba(20, 184, 166, 0.15); color: var(--accent-alt); border: 1px solid rgba(20, 184, 166, 0.3);">GLOBAL ECOSYSTEM</span>
+                                <h2 class="section-title mb-3">Trusted by Industry Leaders</h2>
+                                <p class="hero-subtitle mx-auto mb-4" style="max-width: 680px;">
+                                    Top MNCs and hyper-growth tech teams rely on our AI engine to screen engineering talent with zero bias.
+                                </p>
+                                
+                                <!-- Category Filter Chips -->
+                                <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+                                    <span class="filter-pill active" onclick="filterMarquee('all', this)">All Partners</span>
+                                    <span class="filter-pill" onclick="filterMarquee('cloud', this)">Cloud & Infrastructure</span>
+                                    <span class="filter-pill" onclick="filterMarquee('fintech', this)">FinTech & Payments</span>
+                                    <span class="filter-pill" onclick="filterMarquee('bigtech', this)">Enterprise BigTech</span>
+                                </div>
+
+                                <!-- Marquee -->
+                                <div class="marquee-container mb-5">
+                                    <div class="marquee-content">
+                                        <div class="marquee-item" data-cat="bigtech cloud"><i class="bi bi-microsoft"></i> Microsoft</div>
+                                        <div class="marquee-item" data-cat="bigtech cloud"><i class="bi bi-google"></i> Google</div>
+                                        <div class="marquee-item" data-cat="bigtech"><i class="bi bi-apple"></i> Apple</div>
+                                        <div class="marquee-item" data-cat="fintech"><i class="bi bi-stripe"></i> Stripe</div>
+                                        <div class="marquee-item" data-cat="bigtech"><i class="bi bi-meta"></i> Meta</div>
+                                        <div class="marquee-item" data-cat="cloud"><i class="bi bi-slack"></i> Slack</div>
+                                        <div class="marquee-item" data-cat="fintech"><i class="bi bi-credit-card"></i> PhonePe</div>
+                                        <div class="marquee-item" data-cat="cloud"><i class="bi bi-box"></i> Amazon AWS</div>
+                                        <!-- Seamless duplicate -->
+                                        <div class="marquee-item" data-cat="bigtech cloud"><i class="bi bi-microsoft"></i> Microsoft</div>
+                                        <div class="marquee-item" data-cat="bigtech cloud"><i class="bi bi-google"></i> Google</div>
+                                        <div class="marquee-item" data-cat="bigtech"><i class="bi bi-apple"></i> Apple</div>
+                                        <div class="marquee-item" data-cat="fintech"><i class="bi bi-stripe"></i> Stripe</div>
+                                        <div class="marquee-item" data-cat="bigtech"><i class="bi bi-meta"></i> Meta</div>
+                                        <div class="marquee-item" data-cat="cloud"><i class="bi bi-slack"></i> Slack</div>
+                                        <div class="marquee-item" data-cat="fintech"><i class="bi bi-credit-card"></i> PhonePe</div>
+                                        <div class="marquee-item" data-cat="cloud"><i class="bi bi-box"></i> Amazon AWS</div>
+                                    </div>
+                                </div>
+
+                                <!-- Live KPI Metric Cards -->
+                                <div class="row w-100 justify-content-center g-3" style="max-width: 860px;">
+                                    <div class="col-md-4">
+                                        <div class="stat-badge-card">
+                                            <div class="font-display fw-bold display-6 text-white" id="statResumes">10,480+</div>
+                                            <div class="text-muted small font-tech">RESUMES SCREENED</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="stat-badge-card">
+                                            <div class="font-display fw-bold display-6" style="color: var(--accent-alt);" id="statSpeed">&lt; 1.2s</div>
+                                            <div class="text-muted small font-tech">CORE JAVA RESPONSE TIME</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="stat-badge-card">
+                                            <div class="font-display fw-bold display-6 text-white" id="statAccuracy">99.4%</div>
+                                            <div class="text-muted small font-tech">SEMANTIC ACCURACY</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 4: Quick Navigation Hub (Interactive Role Focus) -->
+                        <div class="swiper-slide custom-slide slide-4 d-flex flex-column align-items-center justify-content-center px-3 px-md-5">
+                            <div class="slide-overlay"></div>
+                            <div class="position-relative z-1 w-100 container mx-auto my-auto py-4 d-flex flex-column justify-content-center align-items-center text-center" style="padding-bottom: 90px !important;">
+                                <div class="text-center mb-4">
+                                    <span class="badge px-3 py-1 rounded-pill mb-2 font-tech" style="background: rgba(45, 212, 191, 0.15); color: var(--accent-alt); border: 1px solid rgba(45, 212, 191, 0.3);">READY TO LAUNCH</span>
+                                    <h2 class="section-title">Quick Access Hub</h2>
+                                    <p class="text-muted small mb-0">Choose your entry path to start evaluating talent or applying for roles.</p>
+                                </div>
+
+                                <!-- Role Switcher Buttons -->
+                                <div class="d-inline-flex p-1 rounded-pill mb-4" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255,255,255,0.1);">
+                                    <button type="button" class="btn btn-sm rounded-pill px-4 py-2 font-display fw-semibold active" id="btnRoleClient" onclick="focusRoleCard('client')" style="background: var(--accent-color); color: white;">
+                                        <i class="bi bi-building me-1"></i> I'm a Client
+                                    </button>
+                                    <button type="button" class="btn btn-sm rounded-pill px-4 py-2 font-display fw-semibold text-white-50" id="btnRoleFreelancer" onclick="focusRoleCard('freelancer')" style="background: transparent;">
+                                        <i class="bi bi-laptop me-1"></i> I'm a Freelancer
+                                    </button>
+                                </div>
+
+                                <div class="row w-100 justify-content-center g-4" style="max-width: 900px;">
+                                    <div class="col-md-6">
+                                        <div class="tilt-card h-100 p-4 p-lg-5 text-start active-step" id="cardClientRole">
+                                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                                <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px; background: rgba(20, 184, 166, 0.2); border: 1px solid rgba(20,184,166,0.4);">
+                                                    <i class="bi bi-building text-white fs-4"></i>
+                                                </div>
+                                                <span class="badge bg-secondary font-tech">Client Module</span>
+                                            </div>
+                                            <h3 class="card-title-lg mb-3">Hiring Managers & Teams</h3>
+                                            <ul class="list-unstyled text-light small mb-4">
+                                                <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-color);"></i> Post micro-project roles instantly.</li>
+                                                <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-color);"></i> Review AI-shortlisted candidates directly.</li>
+                                                <li><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-color);"></i> Significantly reduce time-to-hire metrics.</li>
+                                            </ul>
+                                            <div class="d-flex gap-2">
+                                                <a href="post_job.html" class="btn btn-primary flex-grow-1 py-2 interactive-btn" style="background-color: var(--accent-color); border: none;">Post a Job</a>
+                                                <a href="client_dashboard.html" class="btn btn-outline-light py-2 interactive-btn">Dashboard</a>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="tilt-card h-100 p-4 p-lg-5 text-start" id="cardFreelancerRole">
+                                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                                <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px; background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99,102,241,0.4);">
+                                                    <i class="bi bi-laptop text-white fs-4"></i>
+                                                </div>
+                                                <span class="badge bg-secondary font-tech">Freelancer Module</span>
+                                            </div>
+                                            <h3 class="card-title-lg mb-3">Technical Candidates</h3>
+                                            <ul class="list-unstyled text-light small mb-4">
+                                                <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-alt);"></i> Explore internal micro-gigs securely.</li>
+                                                <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-alt);"></i> Submit profiles for algorithmic screening.</li>
+                                                <li><i class="bi bi-check-circle-fill me-2" style="color: var(--accent-alt);"></i> Showcase your unique technical expertise.</li>
+                                            </ul>
+                                            <div class="d-flex gap-2">
+                                                <a href="freelancer_dashboard.html" class="btn flex-grow-1 py-2 interactive-btn text-white" style="background-color: var(--accent-alt); border: none;">Find Gigs</a>
+                                                <a href="career_intelligence.html" class="btn btn-outline-light py-2 interactive-btn">Career AI</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Footer embedded in the last slide -->
+                            <div class="position-absolute bottom-0 w-100 z-1" style="background: rgba(10, 10, 10, 0.88); backdrop-filter: blur(12px); padding: 1.25rem 0; border-top: 1px solid rgba(255,255,255,0.1);">
+                                <div class="container text-center">
+                                    <p class="mb-1 font-heading fw-bold text-white">&copy; 2026 SemantiHire AI Career Intelligence Engine <span id="javaEngineBadge" class="badge bg-secondary ms-2" style="font-size: 0.75rem;"><i class="bi bi-cpu"></i> Java API: Checking...</span></p>
+                                    <small style="color: #94a3b8;">Disclaimer: This platform performs first-level AI-based resume screening. Final hiring decisions are made strictly by the hiring client team.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                    <!-- Swiper UI Elements -->
+                    <div class="swiper-pagination"></div>
+                </div>
+            </div>
+
+            <!-- Modals Container -->
+            <div id="modals-container"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="/static/api.js"></script>
+    <script src="/web/js/layout.js"></script>
+    <script>
+        // Global Swiper instance reference
+        let mainSwiper = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize Vertical Swiper with responsive tuning
+            mainSwiper = new Swiper('.mySwiper', {
+                direction: 'vertical',
+                mousewheel: {
+                    sensitivity: 1,
+                    releaseOnEdges: true,
+                },
+                grabCursor: true,
+                centeredSlides: true,
+                slidesPerView: 1,
+                speed: 900,
+                loop: false,
+                autoplay: {
+                    delay: 7000,
+                    disableOnInteraction: true,
+                    pauseOnMouseEnter: true,
+                },
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
+                    dynamicBullets: true,
+                },
+                keyboard: {
+                    enabled: true,
+                },
+                on: {
+                    slideChange: function () {
+                        updateDockActive(this.activeIndex);
+                    }
+                }
+            });
+
+            // Initialize Interactive Simulator Skills
+            renderSkills();
+
+            // Self-health check for footer badge
+            if (window.AIJobScreeningApi && window.AIJobScreeningApi.checkHealth) {
+                window.AIJobScreeningApi.checkHealth().then(res => {
+                    const badge = document.getElementById('javaEngineBadge');
+                    if (badge) {
+                        if (res.ok) {
+                            badge.className = 'badge bg-success ms-2';
+                            badge.innerHTML = '<i class="bi bi-cpu me-1"></i> Core Java Engine: Live (Port 8081)';
+                        } else {
+                            badge.className = 'badge bg-danger ms-2';
+                            badge.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i> Java Engine Offline';
+                        }
+                    }
+                });
+            }
+        });
+
+        // Quick-Nav Dock handler
+        function goToSlide(index) {
+            if (mainSwiper) {
+                mainSwiper.slideTo(index);
+                updateDockActive(index);
+            }
+        }
+
+        function updateDockActive(index) {
+            for (let i = 0; i <= 3; i++) {
+                const btn = document.getElementById(`dockSlide${i}`);
+                if (btn) {
+                    if (i === index) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                }
+            }
+        }
+
+        // ==========================================
+        // INTERACTIVE AI MATCH SIMULATOR LOGIC
+        // ==========================================
+        const CANDIDATE_PROFILES = {
+            alice: {
+                name: "Alice Sharma",
+                role: "Senior Distributed Systems Backend",
+                baseScore: 92,
+                skills: [
+                    { name: "Java 21", weight: 6, active: true },
+                    { name: "REST APIs", weight: 5, active: true },
+                    { name: "SQLite / JDBC", weight: 4, active: true },
+                    { name: "Distributed Systems", weight: 6, active: true },
+                    { name: "Kafka Streams", weight: 5, active: false },
+                    { name: "Docker / K8s", weight: 4, active: false },
+                    { name: "Gemini AI", weight: 4, active: true }
+                ]
+            },
+            alex: {
+                name: "Marcus Vance",
+                role: "Cloud Systems & AI Lead",
+                baseScore: 84,
+                skills: [
+                    { name: "Python / FastAPI", weight: 5, active: true },
+                    { name: "Java Core", weight: 4, active: false },
+                    { name: "AWS Microservices", weight: 6, active: true },
+                    { name: "Docker / K8s", weight: 5, active: true },
+                    { name: "Gemini / LLMs", weight: 6, active: true },
+                    { name: "Distributed Locking", weight: 4, active: false },
+                    { name: "GraphQL", weight: 4, active: true }
+                ]
+            }
+        };
+
+        let currentCandidateKey = 'alice';
+
+        function selectCandidate(key) {
+            currentCandidateKey = key;
+            const btnAlice = document.getElementById('tabAlice');
+            const btnAlex = document.getElementById('tabAlex');
+
+            if (key === 'alice') {
+                btnAlice.style.background = 'var(--accent-color)';
+                btnAlice.style.color = '#fff';
+                btnAlex.style.background = 'rgba(255,255,255,0.06)';
+                btnAlex.style.color = '#94a3b8';
+            } else {
+                btnAlex.style.background = 'var(--accent-color)';
+                btnAlex.style.color = '#fff';
+                btnAlice.style.background = 'rgba(255,255,255,0.06)';
+                btnAlice.style.color = '#94a3b8';
+            }
+
+            renderSkills();
+            recalculateScore(true);
+        }
+
+        function renderSkills() {
+            const container = document.getElementById('skillsContainer');
+            if (!container) return;
+            const profile = CANDIDATE_PROFILES[currentCandidateKey];
+            container.innerHTML = '';
+
+            profile.skills.forEach((skill, idx) => {
+                const pill = document.createElement('span');
+                pill.className = `skill-pill ${skill.active ? 'active' : ''}`;
+                pill.innerHTML = `${skill.active ? '✓ ' : '+ '} ${skill.name}`;
+                pill.onclick = () => toggleSkill(idx);
+                container.appendChild(pill);
+            });
+        }
+
+        function toggleSkill(index) {
+            const profile = CANDIDATE_PROFILES[currentCandidateKey];
+            profile.skills[index].active = !profile.skills[index].active;
+            renderSkills();
+            recalculateScore(false);
+        }
+
+        function recalculateScore(animateGauge = false) {
+            const profile = CANDIDATE_PROFILES[currentCandidateKey];
+            let activeWeight = 0;
+            let totalWeight = 0;
+
+            profile.skills.forEach(s => {
+                totalWeight += s.weight;
+                if (s.active) activeWeight += s.weight;
+            });
+
+            // Calculate score between 55% and 99%
+            const calculatedScore = Math.min(99, Math.max(58, Math.round(55 + (activeWeight / totalWeight) * 44)));
+
+            // Update UI elements
+            const scoreEl = document.getElementById('liveMatchScore');
+            const verdictEl = document.getElementById('liveMatchVerdict');
+            const subtitleEl = document.getElementById('liveMatchSubtitle');
+            const circleEl = document.getElementById('liveGaugeCircle');
+
+            if (scoreEl) scoreEl.innerText = `${calculatedScore}%`;
+
+            if (verdictEl) {
+                if (calculatedScore >= 90) {
+                    verdictEl.className = 'badge bg-success';
+                    verdictEl.innerHTML = '<i class="bi bi-check-circle me-1"></i> Top 1% Shortlisted';
+                } else if (calculatedScore >= 75) {
+                    verdictEl.className = 'badge bg-warning text-dark';
+                    verdictEl.innerHTML = '<i class="bi bi-star me-1"></i> High Potential Match';
+                } else {
+                    verdictEl.className = 'badge bg-secondary';
+                    verdictEl.innerHTML = '<i class="bi bi-hourglass-split me-1"></i> Skills Gap Detected';
+                }
+            }
+
+            if (subtitleEl) {
+                const matchedCount = profile.skills.filter(s => s.active).length;
+                subtitleEl.innerText = `Semantic similarity: 0.${calculatedScore}0 | ${matchedCount}/${profile.skills.length} target skills active`;
+            }
+
+            // Animate SVG gauge: circumference = 2 * PI * 28 = 175.92
+            if (circleEl) {
+                const circumference = 175.92;
+                const offset = circumference - (calculatedScore / 100) * circumference;
+                circleEl.style.strokeDashoffset = offset;
+                circleEl.style.stroke = calculatedScore >= 90 ? '#14b8a6' : (calculatedScore >= 75 ? '#f59e0b' : '#64748b');
+            }
+        }
+
+        function triggerSimulationPulse() {
+            const btn = document.getElementById('btnSimulateScan');
+            const icon = document.getElementById('simIcon');
+            const card = document.querySelector('.interactive-simulator-card');
+
+            if (btn && icon && card) {
+                btn.disabled = true;
+                icon.className = 'spinner-border spinner-border-sm me-1';
+                card.classList.add('scanning-pulse');
+
+                setTimeout(() => {
+                    btn.disabled = false;
+                    icon.className = 'bi bi-check-lg me-1';
+                    btn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Matched via Core Java REST!';
+                    card.classList.remove('scanning-pulse');
+
+                    // Random slight adjustment to simulate real AI evaluation
+                    recalculateScore(true);
+
+                    setTimeout(() => {
+                        btn.innerHTML = '<i class="bi bi-arrow-repeat me-1" id="simIcon"></i> Simulate AI Screening Match';
+                    }, 2500);
+                }, 850);
+            }
+        }
+
+        // ==========================================
+        // SLIDE 2: HOW THE ENGINE WORKS INTERACTIVITY
+        // ==========================================
+        function highlightStep(stepNum) {
+            for (let i = 1; i <= 3; i++) {
+                const card = document.getElementById(`stepCard${i}`);
+                if (card) {
+                    if (i === stepNum) {
+                        card.classList.add('active-step');
+                    } else {
+                        card.classList.remove('active-step');
+                    }
+                }
+            }
+        }
+
+        // ==========================================
+        // SLIDE 3: MARQUEE FILTER INTERACTIVITY
+        // ==========================================
+        function filterMarquee(category, pillEl) {
+            // Update active pill
+            const pills = document.querySelectorAll('.filter-pill');
+            pills.forEach(p => p.classList.remove('active'));
+            if (pillEl) pillEl.classList.add('active');
+
+            // Highlight marquee items
+            const items = document.querySelectorAll('.marquee-item');
+            items.forEach(item => {
+                const cat = item.getAttribute('data-cat') || '';
+                if (category === 'all' || cat.includes(category)) {
+                    item.classList.add('highlighted');
+                    item.style.opacity = '1';
+                } else {
+                    item.classList.remove('highlighted');
+                    item.style.opacity = '0.35';
+                }
+            });
+        }
+
+        // ==========================================
+        // SLIDE 4: ROLE FOCUS SWITCHER
+        // ==========================================
+        function focusRoleCard(role) {
+            const btnClient = document.getElementById('btnRoleClient');
+            const btnFreelancer = document.getElementById('btnRoleFreelancer');
+            const cardClient = document.getElementById('cardClientRole');
+            const cardFreelancer = document.getElementById('cardFreelancerRole');
+
+            if (role === 'client') {
+                btnClient.style.background = 'var(--accent-color)';
+                btnClient.style.color = '#fff';
+                btnFreelancer.style.background = 'transparent';
+                btnFreelancer.style.color = 'rgba(255,255,255,0.5)';
+
+                cardClient.classList.add('active-step');
+                cardClient.style.transform = 'scale(1.03)';
+                cardFreelancer.classList.remove('active-step');
+                cardFreelancer.style.transform = 'scale(0.98)';
+                cardFreelancer.style.opacity = '0.7';
+                cardClient.style.opacity = '1';
+            } else {
+                btnFreelancer.style.background = 'var(--accent-alt)';
+                btnFreelancer.style.color = '#fff';
+                btnClient.style.background = 'transparent';
+                btnClient.style.color = 'rgba(255,255,255,0.5)';
+
+                cardFreelancer.classList.add('active-step');
+                cardFreelancer.style.transform = 'scale(1.03)';
+                cardClient.classList.remove('active-step');
+                cardClient.style.transform = 'scale(0.98)';
+                cardClient.style.opacity = '0.7';
+                cardFreelancer.style.opacity = '1';
+            }
+        }
+    </script>
+</body>
+</html>

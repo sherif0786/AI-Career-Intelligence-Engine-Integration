@@ -1,7 +1,0 @@
-flask==3.0.3
-PyPDF2==3.0.1
-Werkzeug==3.0.3
-google-genai
-python-dotenv
-gunicorn
-fpdf==1.7.2

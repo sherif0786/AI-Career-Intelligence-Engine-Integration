@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Companies - SemantiHire</title>
+    <!-- Fonts & CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Unbounded:wght@400;700;800;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #171717;
+            --accent-color: #14b8a6;
+            --accent-hover: #0f766e;
+            --accent-alt: #2dd4bf;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --glass-bg: rgba(23, 23, 23, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(23, 23, 23, 0.95)), url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        @media (min-width: 992px) {
+            .main-wrapper { margin-left: 280px; }
+        }
+        .sidebar-link {
+            color: #94a3b8;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: #ffffff;
+            background: rgba(255,255,255,0.08);
+        }
+        .premium-logo {
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-size: 1.35rem;
+            background: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .premium-logo-alt {
+            color: #cbd5e1;
+            -webkit-text-fill-color: #cbd5e1;
+        }
+        .company-box {
+            background: rgba(23, 23, 23, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .company-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5), 0 0 15px rgba(20, 184, 166, 0.2) !important;
+            border-color: rgba(20, 184, 166, 0.5) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex flex-column flex-lg-row min-vh-100">
+        <!-- Sidebar Containers -->
+        <div id="sidebar-container"></div>
+        <div id="mobile-nav-container"></div>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper flex-grow-1 d-flex flex-column">
+            <div id="alert-container" class="container pt-3"></div>
+
+            <div class="container py-4 fade-in">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="index.html" style="color: var(--accent-color);">Home</a></li>
+                        <li class="breadcrumb-item active text-muted" aria-current="page">Companies</li>
+                    </ol>
+                </nav>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="font-outfit text-white mb-1">Company Directory</h2>
+                        <p class="text-muted small mb-0">Explore industry leaders hiring technical talent on SemantiHire.</p>
+                    </div>
+                </div>
+
+                <div id="companiesContainer" class="row g-4 mt-2">
+                    <div class="col-12 text-center py-5">
+                        <div class="spinner-border text-info" role="status"></div>
+                        <p class="text-muted small mt-2">Loading company directory from Core Java REST API...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer & Modals -->
+            <div id="footer-container"></div>
+            <div id="modals-container"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/api.js"></script>
+    <script src="/web/js/layout.js"></script>
+    <script>
+        const COMPANY_CRITERIA = {
+            "Google": "Requires high algorithmic proficiency in Distributed Systems, Go/C++, and large-scale architectural problem solving.",
+            "Meta": "Focuses on rapid product iteration, full-stack systems with React/GraphQL, high concurrency, and low latency microservices.",
+            "Amazon": "Emphasizes leadership principles, deep AWS infrastructure expertise, asynchronous messaging, and operational excellence.",
+            "Microsoft": "Prioritizes enterprise-grade reliability, Azure cloud ecosystem, C#/.NET Core or Java microservices, and cross-team collaboration.",
+            "Apple": "Demands obsessive attention to detail, high performance, hardware-software integration, and privacy-preserving architectures.",
+            "Uber": "Demands distributed transaction management, Kafka event streams, real-time dispatch systems, and Geo-spatial processing.",
+            "PhonePe": "Focuses on fintech compliance, ultra-high TPS payment pipelines, zero-downtime microservices, and distributed locking.",
+            "Zoho": "Values independent engineers proficient in custom frameworks, relational databases, clean maintainable code, and product ownership.",
+            "Freshworks": "Prioritizes multi-tenant SaaS architecture, Ruby/NodeJS/Java backends, customer centricity, and developer velocity.",
+            "Intuit": "Emphasizes financial data security, high accuracy, Kubernetes-native deployments, and event-driven architectures."
+        };
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            await loadCompanies();
+        });
+
+        async function loadCompanies() {
+            const container = document.getElementById('companiesContainer');
+            try {
+                const res = await AIJobScreeningApi.getJobs();
+                if (res.ok && res.data && res.data.jobs) {
+                    const jobs = res.data.jobs;
+                    const grouped = {};
+
+                    jobs.forEach(j => {
+                        const comp = j.company_name || 'Independent Tech';
+                        if (!grouped[comp]) grouped[comp] = [];
+                        grouped[comp].push(j);
+                    });
+
+                    const companyNames = Object.keys(grouped);
+                    if (companyNames.length > 0) {
+                        let html = '';
+                        companyNames.forEach(comp => {
+                            const cJobs = grouped[comp];
+                            const criteria = COMPANY_CRITERIA[comp] || "Hiring candidates based on technical excellence, demonstrated portfolio projects, and strong core engineering fundamentals.";
+
+                            let jobsListHtml = '';
+                            cJobs.forEach(job => {
+                                jobsListHtml += `
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded h-100 d-flex flex-column" style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.05);">
+                                        <h5 class="text-white font-poppins mb-2">${escapeHtml(job.title)}</h5>
+                                        <div class="text-light small mb-3 flex-grow-1" style="max-height: 100px; overflow-y: auto;">
+                                            ${job.description || ''}
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-2 mt-auto mb-3">
+                                            ${job.experience ? `<span class="badge bg-secondary" style="background: rgba(255, 255, 255, 0.1) !important;"><i class="bi bi-briefcase me-1"></i> ${escapeHtml(job.experience)}</span>` : ''}
+                                            <span class="badge bg-secondary text-truncate" style="max-width: 200px; background: rgba(20, 184, 166, 0.2) !important; color: var(--accent-color) !important; border: 1px solid rgba(20, 184, 166, 0.3);"><i class="bi bi-tools me-1"></i> ${escapeHtml(job.required_skills || '')}</span>
+                                        </div>
+                                        <div class="mt-auto pt-3 border-top" style="border-color: rgba(255,255,255,0.05) !important;">
+                                            <a href="apply_job.html?job_id=${job.id}" class="btn btn-sm btn-primary w-100" style="background-color: var(--accent-color); border: none;">Apply for Role</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                `;
+                            });
+
+                            html += `
+                            <div class="col-12">
+                                <div class="company-box p-4 text-start h-100">
+                                    <div class="row align-items-center mb-4">
+                                        <div class="col-lg-5 col-md-12 mb-3 mb-lg-0">
+                                            <div class="d-flex align-items-center">
+                                                <div class="me-3 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 60px; height: 60px; background: rgba(20, 184, 166, 0.15); border-radius: 15px; border: 1px solid rgba(20, 184, 166, 0.3);">
+                                                    <i class="bi bi-building" style="font-size: 1.8rem; color: var(--accent-color);"></i>
+                                                </div>
+                                                <div>
+                                                    <h3 class="font-poppins text-white mb-0">${escapeHtml(comp)}</h3>
+                                                    <p class="text-muted small mb-0">${cJobs.length} Active Role${cJobs.length === 1 ? '' : 's'}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-7 col-md-12">
+                                            <div class="p-3 rounded" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
+                                                <p class="text-white small mb-1"><i class="bi bi-info-circle me-1" style="color: var(--accent-color);"></i> <strong>Hiring Criteria</strong></p>
+                                                <p class="text-light mb-0" style="font-size: 0.95rem; line-height: 1.6; text-align: justify;">${escapeHtml(criteria)}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row g-3">
+                                        ${jobsListHtml}
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+                        });
+                        container.innerHTML = html;
+                    } else {
+                        container.innerHTML = `
+                        <div class="col-12">
+                            <div class="card p-5 text-center shadow-lg" style="background: rgba(23, 23, 23, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;">
+                                <h1 class="display-1 text-muted mb-4"><i class="bi bi-buildings"></i></h1>
+                                <h3 class="font-poppins text-white mb-3">No Companies Yet</h3>
+                                <p class="text-light mb-0" style="max-width: 600px; margin: 0 auto;">There are currently no companies listed. Once a client posts a job, their company name will automatically appear here.</p>
+                            </div>
+                        </div>
+                        `;
+                    }
+                } else {
+                    container.innerHTML = `<div class="col-12"><div class="alert alert-danger">${res.error || 'Failed to load companies.'}</div></div>`;
+                }
+            } catch (err) {
+                container.innerHTML = `<div class="col-12"><div class="alert alert-danger">Error: ${escapeHtml(err.message)}</div></div>`;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

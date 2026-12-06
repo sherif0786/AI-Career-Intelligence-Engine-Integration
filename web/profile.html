@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - SemantiHire</title>
+    <!-- Fonts & CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Unbounded:wght@400;700;800;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #171717;
+            --accent-color: #14b8a6;
+            --accent-hover: #0f766e;
+            --accent-alt: #2dd4bf;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --glass-bg: rgba(23, 23, 23, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(2, 6, 23, 0.85), rgba(2, 6, 23, 0.95)), url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        @media (min-width: 992px) {
+            .main-wrapper { margin-left: 280px; }
+        }
+        .sidebar-link {
+            color: #94a3b8;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: #ffffff;
+            background: rgba(255,255,255,0.08);
+        }
+        .premium-logo {
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-size: 1.35rem;
+            background: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .premium-logo-alt {
+            color: #cbd5e1;
+            -webkit-text-fill-color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex flex-column flex-lg-row min-vh-100">
+        <!-- Sidebar Containers -->
+        <div id="sidebar-container"></div>
+        <div id="mobile-nav-container"></div>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper flex-grow-1 d-flex flex-column">
+            <div id="alert-container" class="container pt-3"></div>
+
+            <div class="container py-4 fade-in">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="index.html" style="color: var(--accent-color);">Home</a></li>
+                        <li class="breadcrumb-item active text-muted" aria-current="page">My Profile</li>
+                    </ol>
+                </nav>
+
+                <div class="row justify-content-center">
+                    <div class="col-md-8 col-lg-7">
+                        <div class="card p-4 p-md-5" style="background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);">
+                            <div class="text-center mb-4">
+                                <img id="profileAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=user&backgroundColor=14b8a6,0f766e,0ea5e9,3b82f6,6366f1,8b5cf6&textColor=ffffff" alt="Avatar" class="rounded-circle mb-3" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid var(--accent-color); box-shadow: 0 0 15px var(--accent-color); background-color: var(--secondary-bg);">
+                                <h3 class="font-outfit text-white mb-1" id="profileNameHeading">Manage Your Profile</h3>
+                                <p class="text-muted small" id="profileRoleSubtitle">Update your professional details to improve AI matching accuracy.</p>
+                            </div>
+                            
+                            <form id="profileForm">
+                                <div id="dynamicFormFields">
+                                    <div class="text-center py-4">
+                                        <div class="spinner-border text-info" role="status"></div>
+                                        <p class="text-muted small mt-2">Loading profile details...</p>
+                                    </div>
+                                </div>
+                                <button type="submit" id="saveProfileBtn" class="btn btn-primary w-100 py-2 mt-4" style="background-color: var(--accent-color); border: none;">Save Changes</button>
+                            </form>
+                        </div>
+
+                        <!-- Resume Upload Card (For Freelancers) -->
+                        <div id="resumeUploadSection" class="card p-4 p-md-5 mt-4" style="background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 16px; display: none;">
+                            <div class="text-center mb-4">
+                                <h4 class="font-outfit text-white mb-2">Upload Resume</h4>
+                                <p class="text-muted small mb-2">Upload your latest PDF resume for algorithmic screening.</p>
+                                <div id="currentResumeBadge"></div>
+                            </div>
+                            
+                            <form id="uploadResumeForm">
+                                <div class="mb-4">
+                                    <input class="form-control" type="file" id="resumeFileInput" accept=".pdf" required>
+                                </div>
+                                <button type="submit" id="uploadResumeBtn" class="btn btn-outline-info w-100 py-2">Upload PDF Resume</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer & Modals -->
+            <div id="footer-container"></div>
+            <div id="modals-container"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/api.js"></script>
+    <script src="/web/js/layout.js"></script>
+    <script>
+        let currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            if (!protectRoute()) return;
+            await loadProfile();
+        });
+
+        async function loadProfile() {
+            try {
+                const res = await AIJobScreeningApi.getProfile();
+                if (res.ok && res.data && res.data.user) {
+                    currentUser = res.data.user;
+                    renderProfileFields(currentUser);
+                } else {
+                    showAlert(res.error || 'Failed to load profile.', 'danger');
+                }
+            } catch (err) {
+                showAlert('Error: ' + err.message, 'danger');
+            }
+        }
+
+        function renderProfileFields(user) {
+            const seed = user.name || user.username || 'user';
+            document.getElementById('profileAvatar').src = `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(seed)}&backgroundColor=14b8a6,0f766e,0ea5e9,3b82f6,6366f1,8b5cf6&textColor=ffffff`;
+            document.getElementById('profileNameHeading').innerText = user.name || user.username;
+            document.getElementById('profileRoleSubtitle').innerText = `${user.role.toUpperCase()} Account | Profile Completion: ${user.profile_completion || 0}%`;
+
+            const container = document.getElementById('dynamicFormFields');
+            const isClient = user.role === 'client';
+
+            if (isClient) {
+                container.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Primary Contact Name *</label>
+                            <input type="text" id="name" class="form-control" value="${escapeHtml(user.name || '')}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Company Name *</label>
+                            <input type="text" id="company_name" class="form-control" value="${escapeHtml(user.company_name || '')}" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Professional Headline</label>
+                            <input type="text" id="headline" class="form-control" value="${escapeHtml(user.headline || '')}" placeholder="e.g. Lead Technical Recruiter">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Phone Number</label>
+                            <input type="text" id="phone" class="form-control" value="${escapeHtml(user.phone || '')}" placeholder="+1 234 567 8900">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Company Location</label>
+                            <input type="text" id="location" class="form-control" value="${escapeHtml(user.location || '')}" placeholder="City, Country">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Email</label>
+                            <input type="email" id="email" class="form-control" value="${escapeHtml(user.email || '')}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-light small fw-bold">Company Description & About Us</label>
+                        <textarea id="bio" class="form-control" rows="4" placeholder="Briefly describe your company...">${escapeHtml(user.bio || '')}</textarea>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Full Name *</label>
+                            <input type="text" id="name" class="form-control" value="${escapeHtml(user.name || '')}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Professional Headline</label>
+                            <input type="text" id="headline" class="form-control" value="${escapeHtml(user.headline || '')}" placeholder="e.g. Senior Backend Engineer (Java & Python)">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Phone Number</label>
+                            <input type="text" id="phone" class="form-control" value="${escapeHtml(user.phone || '')}" placeholder="+1 234 567 8900">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Location</label>
+                            <input type="text" id="location" class="form-control" value="${escapeHtml(user.location || '')}" placeholder="City, Country">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-light small fw-bold">Technical Skills (comma separated)</label>
+                        <input type="text" id="skills" class="form-control" value="${escapeHtml(user.skills || '')}" placeholder="Java, REST APIs, Microservices, Python, SQL">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-light small fw-bold">Bio & Core Experience</label>
+                        <textarea id="bio" class="form-control" rows="4" placeholder="Briefly summarize your engineering background and achievements...">${escapeHtml(user.bio || '')}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Work Experience</label>
+                            <textarea id="experience" class="form-control" rows="3" placeholder="Past roles, deliverables, and company projects...">${escapeHtml(user.experience || '')}</textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-light small fw-bold">Education</label>
+                            <textarea id="education" class="form-control" rows="3" placeholder="Degrees, Universities, Certifications...">${escapeHtml(user.education || '')}</textarea>
+                        </div>
+                    </div>
+                `;
+
+                // Show resume upload section for freelancers
+                const uploadSec = document.getElementById('resumeUploadSection');
+                uploadSec.style.display = 'block';
+
+                const badge = document.getElementById('currentResumeBadge');
+                if (user.resume_file) {
+                    badge.innerHTML = `<span class="badge bg-success p-2 mb-3"><i class="bi bi-file-earmark-check me-1"></i> Current: ${escapeHtml(user.resume_file)}</span>`;
+                } else {
+                    badge.innerHTML = `<span class="badge bg-secondary p-2 mb-3">No resume uploaded yet</span>`;
+                }
+            }
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const btn = document.getElementById('saveProfileBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Saving...';
+
+            const payload = {
+                name: (document.getElementById('name') || {}).value || '',
+                headline: (document.getElementById('headline') || {}).value || '',
+                phone: (document.getElementById('phone') || {}).value || '',
+                location: (document.getElementById('location') || {}).value || '',
+                bio: (document.getElementById('bio') || {}).value || '',
+                skills: (document.getElementById('skills') || {}).value || '',
+                experience: (document.getElementById('experience') || {}).value || '',
+                education: (document.getElementById('education') || {}).value || '',
+                company_name: (document.getElementById('company_name') || {}).value || '',
+                email: (document.getElementById('email') || {}).value || ''
+            };
+
+            try {
+                const res = await AIJobScreeningApi.updateProfile(payload);
+                if (res.ok && res.data && res.data.user) {
+                    currentUser = res.data.user;
+                    AIJobScreeningApi.setSession(null, currentUser);
+                    showAlert('Profile updated successfully!', 'success');
+                    renderProfileFields(currentUser);
+                } else {
+                    showAlert(res.error || 'Failed to update profile.', 'danger');
+                }
+            } catch (err) {
+                showAlert('Error: ' + err.message, 'danger');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Save Changes';
+            }
+        });
+
+        // Resume upload handler
+        document.getElementById('uploadResumeForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('resumeFileInput');
+            const btn = document.getElementById('uploadResumeBtn');
+
+            if (!fileInput.files.length) {
+                showAlert('Please select a PDF file.', 'warning');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Uploading...';
+
+            try {
+                const reader = new FileReader();
+                reader.onload = async function () {
+                    const base64 = reader.result;
+                    const res = await AIJobScreeningApi.uploadResume({
+                        resume_filename: file.name,
+                        resume_base64: base64
+                    });
+                    if (res.ok) {
+                        showAlert('Resume uploaded successfully!', 'success');
+                        await loadProfile();
+                    } else {
+                        showAlert(res.error || 'Resume upload failed.', 'danger');
+                    }
+                    btn.disabled = false;
+                    btn.innerHTML = 'Upload PDF Resume';
+                };
+                reader.readAsDataURL(file);
+            } catch (err) {
+                showAlert('Error: ' + err.message, 'danger');
+                btn.disabled = false;
+                btn.innerHTML = 'Upload PDF Resume';
+            }
+        });
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

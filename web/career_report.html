@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Intelligence Report - SemantiHire</title>
+    <!-- Fonts & CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Unbounded:wght@400;700;800;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Chart.js for Career Insights Radar Plot -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #171717;
+            --accent-color: #14b8a6;
+            --accent-hover: #0f766e;
+            --accent-alt: #2dd4bf;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --glass-bg: rgba(23, 23, 23, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(23, 23, 23, 0.95)), url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        @media (min-width: 992px) {
+            .main-wrapper { margin-left: 280px; }
+        }
+        .sidebar-link {
+            color: #94a3b8;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: #ffffff;
+            background: rgba(255,255,255,0.08);
+        }
+        .premium-logo {
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-size: 1.35rem;
+            background: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .premium-logo-alt {
+            color: #cbd5e1;
+            -webkit-text-fill-color: #cbd5e1;
+        }
+        .section-header {
+            border-bottom: 2px solid rgba(20, 184, 166, 0.3);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-family: 'Outfit', sans-serif;
+            color: var(--accent-color);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .glass-card {
+            background: rgba(23, 23, 23, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            margin-bottom: 24px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(20, 184, 166, 0.3);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        .progress-circle-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .circle-svg {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+        .circle-svg svg {
+            width: 100px;
+            height: 100px;
+            transform: rotate(-90deg);
+        }
+        .circle-svg circle {
+            fill: none;
+            stroke-width: 8;
+        }
+        .circle-svg .bg-circle {
+            stroke: rgba(255, 255, 255, 0.05);
+        }
+        .circle-svg .fg-circle {
+            stroke: var(--accent-color);
+            stroke-linecap: round;
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .circle-svg .fg-circle-secondary { stroke: #6366f1; }
+        .circle-svg .fg-circle-warning { stroke: #f59e0b; }
+        .circle-svg .fg-circle-info { stroke: #3b82f6; }
+        .circle-svg .fg-circle-danger { stroke: #ef4444; }
+        .circle-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .vertical-timeline {
+            position: relative;
+            padding-left: 30px;
+            border-left: 2px solid rgba(20, 184, 166, 0.2);
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+        }
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -37px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            border: 2px solid #171717;
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+        .sim-highlight {
+            color: #10b981 !important;
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+            font-weight: 800;
+        }
+        .sim-badge {
+            font-size: 0.75rem;
+            background: rgba(16, 185, 129, 0.2) !important;
+            color: #10b981 !important;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            margin-left: 5px;
+            animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .animated-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+        .animated-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-alt));
+            width: 0;
+            transition: width 1.2s cubic-bezier(0.1, 0.8, 0.25, 1);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex flex-column flex-lg-row min-vh-100">
+        <!-- Sidebar Containers -->
+        <div id="sidebar-container"></div>
+        <div id="mobile-nav-container"></div>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper flex-grow-1 d-flex flex-column">
+            <div id="alert-container" class="container pt-3"></div>
+
+            <div class="container py-4 fade-in">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="index.html" style="color: var(--accent-color);">Home</a></li>
+                        <li class="breadcrumb-item"><a href="freelancer_dashboard.html" style="color: var(--accent-color);">Freelancer Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="career_intelligence.html" style="color: var(--accent-color);">Career Intelligence</a></li>
+                        <li class="breadcrumb-item active text-muted" aria-current="page">Report</li>
+                    </ol>
+                </nav>
+
+                <!-- Header & Actions -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                    <div>
+                        <h2 class="font-outfit text-white mb-1"><i class="bi bi-file-earmark-bar-graph me-1" style="color: var(--accent-color);"></i> Career Intelligence Report</h2>
+                        <p class="text-muted mb-0" id="reportSubtitle">Deep analytics & personalized roadmap</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-light" id="btn-improve-chances">
+                            <i class="bi bi-magic me-1"></i> Improve My Chances
+                        </button>
+                        <button class="btn btn-primary" onclick="window.print()" style="background-color: var(--accent-color); border: none;">
+                            <i class="bi bi-printer me-1"></i> Print / Save Report
+                        </button>
+                    </div>
+                </div>
+
+                <div id="reportContentArea">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-info" role="status"></div>
+                        <p class="text-muted small mt-2">Loading Career Intelligence analytics from Core Java REST API...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer & Modals -->
+            <div id="footer-container"></div>
+            <div id="modals-container"></div>
+
+            <!-- Career Simulator Modal ("Improve My Chances") -->
+            <div class="modal fade" id="simulationModal" tabindex="-1" aria-labelledby="simulationModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content" style="background: rgba(23, 23, 23, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 16px;">
+                        <div class="modal-header border-0 pb-0">
+                            <h5 class="modal-title font-poppins" id="simulationModalLabel"><i class="bi bi-magic" style="color: var(--accent-color);"></i> Skill Simulator</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body text-light">
+                            <p class="text-muted small mb-3">Add skills you plan to acquire in the future. The Core Java simulation engine will calculate how learning these skills improves your match rate, interview readiness, and company compatibility scores instantly without modifying your resume.</p>
+                            
+                            <div class="mb-3">
+                                <label class="form-label text-white small fw-bold">Simulate Skills (Check to add):</label>
+                                <div class="d-flex flex-wrap gap-2 pt-1" id="simulator-checkboxes">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label text-white small fw-bold">Or Type Custom Skills (comma separated):</label>
+                                <input type="text" class="form-control" id="sim-custom-skills" placeholder="e.g. AWS, Kubernetes, React, Redis">
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 pt-0">
+                            <button type="button" class="btn btn-outline-light btn-sm px-4" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary btn-sm px-4" style="background-color: var(--accent-color); border: none;" onclick="runSimulation()" data-bs-dismiss="modal">Simulate Impact</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/api.js"></script>
+    <script src="/web/js/layout.js"></script>
+    <script>
+        let reportData = null;
+        let currentAppId = null;
+        let insightsChart = null;
+        let simulationModalInstance = null;
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            if (!protectRoute('freelancer')) return;
+
+            const urlParams = new URLSearchParams(window.location.search);
+            currentAppId = urlParams.get('application_id') || urlParams.get('app_id') || urlParams.get('id');
+
+            if (!currentAppId) {
+                showAlert('Missing application ID in URL.', 'danger');
+                document.getElementById('reportContentArea').innerHTML = '<div class="alert alert-danger">No application ID provided.</div>';
+                return;
+            }
+
+            // Init modal
+            const modalEl = document.getElementById('simulationModal');
+            if (modalEl) {
+                simulationModalInstance = new bootstrap.Modal(modalEl);
+            }
+            const improveBtn = document.getElementById('btn-improve-chances');
+            if (improveBtn && simulationModalInstance) {
+                improveBtn.addEventListener('click', () => simulationModalInstance.show());
+            }
+
+            await loadReport(currentAppId);
+        });
+
+        async function loadReport(appId) {
+            try {
+                const res = await AIJobScreeningApi.getCareerReport(appId);
+                if (res.ok && res.data && res.data.report) {
+                    reportData = res.data.report;
+                    const app = res.data.application || {};
+                    
+                    document.getElementById('reportSubtitle').innerHTML = `Deep analytics & personalized roadmap for <strong>${escapeHtml(app.job_title || 'Role')}</strong> at <strong>${escapeHtml(app.company_name || 'Company')}</strong>`;
+
+                    renderReportLayout(reportData);
+                } else {
+                    document.getElementById('reportContentArea').innerHTML = `<div class="alert alert-danger">${res.error || 'Failed to load career report.'}</div>`;
+                }
+            } catch (err) {
+                document.getElementById('reportContentArea').innerHTML = `<div class="alert alert-danger">Error: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function renderReportLayout(rep) {
+            const container = document.getElementById('reportContentArea');
+
+            const match = rep.resume_match_score || {};
+            const readiness = rep.interview_readiness || {};
+            const skillGap = rep.skill_gap || {};
+            const comps = rep.company_compatibility || [];
+            const roadmap = rep.learning_roadmap || [];
+            const rec = rep.recruiter_explanation || {};
+            const questions = rep.interview_questions || {};
+
+            let compsHtml = '';
+            comps.forEach(c => {
+                const cId = (c.company_name || '').replace(/ /g, '-');
+                compsHtml += `
+                <div class="col-md-6 company-item" data-score="${c.compatibility_score}" data-company="${escapeHtml(c.company_name)}">
+                    <div class="p-3 rounded" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.04);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-white font-poppins"><i class="bi bi-building me-2 text-muted"></i> ${escapeHtml(c.company_name)}</span>
+                            <span class="text-light fw-bold comp-score-txt" id="comp-score-${cId}">${c.compatibility_score}%</span>
+                        </div>
+                        <div class="animated-bar">
+                            <div class="animated-bar-fill comp-bar" id="comp-bar-${cId}" style="width: ${c.compatibility_score}%;"></div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            });
+
+            let roadmapHtml = '';
+            roadmap.forEach(r => {
+                roadmapHtml += `
+                <div class="timeline-item">
+                    <h5 class="text-white font-poppins mb-1">${escapeHtml(r.week)} - ${escapeHtml(r.topic)}</h5>
+                    <p class="text-muted small mb-0" style="line-height: 1.5;">${escapeHtml(r.details)}</p>
+                </div>
+                `;
+            });
+
+            let questionsHtml = '';
+            for (const [qtype, qlist] of Object.entries(questions)) {
+                let listHtml = '';
+                (qlist || []).forEach(q => {
+                    listHtml += `<li class="mb-2" style="font-size: 0.95rem; line-height: 1.6;">${escapeHtml(q)}</li>`;
+                });
+
+                questionsHtml += `
+                <div class="accordion-item" style="background: transparent; color: white; border-bottom: 1px solid rgba(255,255,255,0.06);">
+                    <h2 class="accordion-header" id="heading-${qtype}">
+                        <button class="accordion-button collapsed font-poppins text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-${qtype}" aria-expanded="false" style="background: transparent; box-shadow: none;">
+                            <i class="bi bi-hash me-2 text-muted"></i> ${qtype.charAt(0).toUpperCase() + qtype.slice(1)} Questions
+                        </button>
+                    </h2>
+                    <div id="collapse-${qtype}" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+                        <div class="accordion-body text-light py-3 px-4">
+                            <ul class="mb-0" id="list-${qtype}" style="padding-left: 20px;">
+                                ${listHtml}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+
+            container.innerHTML = `
+            <div class="row g-4">
+                <!-- Left Column -->
+                <div class="col-lg-8">
+                    <!-- 1. Resume Match Score -->
+                    <div class="card glass-card p-4">
+                        <h4 class="section-header"><i class="bi bi-percent me-2"></i> Resume Match Score</h4>
+                        <div class="row g-3 justify-content-around py-2">
+                            <div class="col-6 col-md-2 progress-circle-wrapper">
+                                <div class="circle-svg">
+                                    <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle" id="circle-overall" cx="50" cy="50" r="40"/></svg>
+                                    <div class="circle-text" id="score-overall">${match.overall || 0}%</div>
+                                </div>
+                                <span class="text-white small fw-bold mt-2">Overall Match</span>
+                                <span class="text-muted small sim-diff-lbl" id="diff-overall"></span>
+                            </div>
+                            
+                            <div class="col-6 col-md-2 progress-circle-wrapper">
+                                <div class="circle-svg">
+                                    <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-secondary" id="circle-technical" cx="50" cy="50" r="40"/></svg>
+                                    <div class="circle-text" id="score-technical">${match.technical_skills || 0}%</div>
+                                </div>
+                                <span class="text-white small fw-bold mt-2">Technical Skills</span>
+                                <span class="text-muted small sim-diff-lbl" id="diff-technical"></span>
+                            </div>
+                            
+                            <div class="col-6 col-md-2 progress-circle-wrapper">
+                                <div class="circle-svg">
+                                    <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-warning" id="circle-projects" cx="50" cy="50" r="40"/></svg>
+                                    <div class="circle-text" id="score-projects">${match.projects || 0}%</div>
+                                </div>
+                                <span class="text-white small fw-bold mt-2">Projects Score</span>
+                                <span class="text-muted small sim-diff-lbl" id="diff-projects"></span>
+                            </div>
+                            
+                            <div class="col-6 col-md-2 progress-circle-wrapper">
+                                <div class="circle-svg">
+                                    <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-info" id="circle-education" cx="50" cy="50" r="40"/></svg>
+                                    <div class="circle-text" id="score-education">${match.education || 0}%</div>
+                                </div>
+                                <span class="text-white small fw-bold mt-2">Education Score</span>
+                            </div>
+                            
+                            <div class="col-6 col-md-2 progress-circle-wrapper">
+                                <div class="circle-svg">
+                                    <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-danger" id="circle-experience" cx="50" cy="50" r="40"/></svg>
+                                    <div class="circle-text" id="score-experience">${match.experience || 0}%</div>
+                                </div>
+                                <span class="text-white small fw-bold mt-2">Experience Score</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Skill Gap Analysis -->
+                    <div class="card glass-card p-4">
+                        <h4 class="section-header"><i class="bi bi-puzzle me-2"></i> Skill Gap Analysis</h4>
+                        <div class="mb-4">
+                            <h6 class="text-white font-poppins mb-2"><i class="bi bi-check2-circle text-success me-2"></i> Matched Skills</h6>
+                            <div class="d-flex flex-wrap gap-2" id="matched-skills-container">
+                                ${(skillGap.matched_skills || []).map(s => `<span class="badge bg-success text-dark px-3 py-2 font-poppins">${escapeHtml(s)}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <h6 class="text-white font-poppins mb-2"><i class="bi bi-x-circle text-danger me-2"></i> Missing Skills</h6>
+                            <div class="d-flex flex-wrap gap-2" id="missing-skills-container">
+                                ${(skillGap.missing_skills && skillGap.missing_skills.length > 0)
+                                    ? skillGap.missing_skills.map(s => `<span class="badge bg-danger text-light px-3 py-2 font-poppins">${escapeHtml(s)}</span>`).join('')
+                                    : '<span class="text-muted small">None! You match all required skills.</span>'
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <h6 class="text-white font-poppins mb-2"><i class="bi bi-lightbulb text-warning me-2"></i> Recommended Skills to Acquire</h6>
+                            <div class="d-flex flex-wrap gap-2" id="recommended-skills-container">
+                                ${(skillGap.recommended_skills || []).map(s => `<span class="badge bg-dark border text-muted px-3 py-2 font-poppins"><i class="bi bi-plus me-1" style="color: var(--accent-color);"></i> ${escapeHtml(s)}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Company Compatibility -->
+                    <div class="card glass-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="section-header mb-0"><i class="bi bi-buildings me-2"></i> Company Compatibility</h4>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-sort-down me-1"></i> Sort Compatibility
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" href="#" onclick="sortCompanies('desc')">Highest Compatibility</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="sortCompanies('asc')">Lowest Compatibility</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="row g-3" id="companies-container">
+                            ${compsHtml}
+                        </div>
+                    </div>
+
+                    <!-- 4. Interview Readiness -->
+                    <div class="card glass-card p-4">
+                        <h4 class="section-header"><i class="bi bi-award me-2"></i> Interview Readiness</h4>
+                        <div class="row g-3 justify-content-around py-2">
+                            <div class="col-6 col-md-2 progress-circle-wrapper">
+                                <div class="circle-svg">
+                                    <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle" id="circle-programming" cx="50" cy="50" r="40"/></svg>
+                                    <div class="circle-text" id="readiness-programming">${readiness.programming || 0}%</div>
+                                </div>
+                                <span class="text-white small fw-bold mt-2">Programming</span>
+                                <span class="text-muted small sim-diff-lbl" id="diff-programming"></span>
+                            </div>
+                            <div class="col-6 col-md-2 progress-circle-wrapper">
+                                <div class="circle-svg">
+                                    <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-secondary" id="circle-project" cx="50" cy="50" r="40"/></svg>
+                                    <div class="circle-text" id="readiness-project">${readiness.project || 0}%</div>
+                                </div>
+                                <span class="text-white small fw-bold mt-2">Project Skills</span>
+                                <span class="text-muted small sim-diff-lbl" id="diff-project"></span>
+                            </div>
+                            <div class="col-6 col-md-2 progress-circle-wrapper">
+                                <div class="circle-svg">
+                                    <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-warning" id="circle-communication" cx="50" cy="50" r="40"/></svg>
+                                    <div class="circle-text" id="readiness-communication">${readiness.communication || 0}%</div>
+                                </div>
+                                <span class="text-white small fw-bold mt-2">Communication</span>
+                            </div>
+                            <div class="col-6 col-md-2 progress-circle-wrapper">
+                                <div class="circle-svg">
+                                    <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-info" id="circle-problem" cx="50" cy="50" r="40"/></svg>
+                                    <div class="circle-text" id="readiness-problem">${readiness.problem_solving || 0}%</div>
+                                </div>
+                                <span class="text-white small fw-bold mt-2">Problem Solving</span>
+                                <span class="text-muted small sim-diff-lbl" id="diff-problem"></span>
+                            </div>
+                            <div class="col-6 col-md-2 progress-circle-wrapper">
+                                <div class="circle-svg">
+                                    <svg><circle class="bg-circle" cx="50" cy="50" r="40"/><circle class="fg-circle fg-circle-danger" id="circle-readiness-overall" cx="50" cy="50" r="40"/></svg>
+                                    <div class="circle-text" id="readiness-overall">${readiness.overall || 0}%</div>
+                                </div>
+                                <span class="text-white small fw-bold mt-2">Overall Interview</span>
+                                <span class="text-muted small sim-diff-lbl" id="diff-readiness-overall"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Learning Roadmap -->
+                    <div class="card glass-card p-4">
+                        <h4 class="section-header"><i class="bi bi-map me-2"></i> Personalized Learning Roadmap</h4>
+                        <div class="vertical-timeline pt-2">
+                            ${roadmapHtml}
+                        </div>
+                    </div>
+
+                    <!-- 6. Practice Interview Questions -->
+                    <div class="card glass-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="section-header mb-0"><i class="bi bi-question-circle me-2"></i> Interview Questions Practice</h4>
+                            <button class="btn btn-sm btn-outline-light" id="btn-regen-questions" onclick="regenerateQuestions()">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Regenerate Questions
+                            </button>
+                        </div>
+                        <p class="text-muted small mb-4">Practice these AI-tailored questions covering technical concepts, coding challenges, and system design.</p>
+                        <div class="accordion accordion-flush" id="questionsAccordion" style="border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, 0.1);">
+                            ${questionsHtml}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col-lg-4">
+                    <!-- Recruiter Explanation -->
+                    <div class="card glass-card p-4">
+                        <h4 class="section-header"><i class="bi bi-briefcase me-2"></i> Recruiter Explanation</h4>
+                        <div class="mb-3">
+                            <span class="text-muted small d-block">Suitability Evaluation:</span>
+                            <p class="text-white small mb-0 fw-bold" style="line-height: 1.5;">${escapeHtml(rec.suitability || 'Evaluated based on profile technical fit.')}</p>
+                        </div>
+                        <div class="mb-3">
+                            <span class="text-muted small d-block mb-1">Strengths:</span>
+                            <ul class="ps-3 mb-0" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-muted);">
+                                ${(rec.strengths || []).map(s => `<li class="mb-1 text-light">${escapeHtml(s)}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="mb-3">
+                            <span class="text-muted small d-block mb-1">Weaknesses & Areas to Address:</span>
+                            <ul class="ps-3 mb-0" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-muted);">
+                                ${( (rec.weaknesses || []).concat(rec.improvement_areas || []) ).map(w => `<li class="mb-1 text-light">${escapeHtml(w)}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div>
+                            <span class="text-muted small d-block">AI Recommendation Rationale:</span>
+                            <p class="text-light small mb-0" style="line-height: 1.5; text-align: justify;">${escapeHtml(rec.recommendation_reason || '')}</p>
+                        </div>
+                    </div>
+
+                    <!-- Career Insights Radar Chart -->
+                    <div class="card glass-card p-4">
+                        <h4 class="section-header"><i class="bi bi-palette me-2"></i> Career Insights</h4>
+                        <div class="p-2 mb-3" style="background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.03);">
+                            <canvas id="insightsRadarChart" style="max-height: 250px;"></canvas>
+                        </div>
+                        <div style="font-size: 0.85rem;">
+                            <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-1" style="border-color: rgba(255,255,255,0.05) !important;">
+                                <span class="text-muted">Resume Match Quality</span>
+                                <span class="text-white fw-bold" id="radar-lbl-match">${match.overall || 0}%</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-1" style="border-color: rgba(255,255,255,0.05) !important;">
+                                <span class="text-muted">Technical Competency</span>
+                                <span class="text-white fw-bold" id="radar-lbl-tech">${match.technical_skills || 0}%</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-1" style="border-color: rgba(255,255,255,0.05) !important;">
+                                <span class="text-muted">Interview Readiness</span>
+                                <span class="text-white fw-bold" id="radar-lbl-readiness">${readiness.overall || 0}%</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted">Roadmap Progression</span>
+                                <span class="text-white fw-bold">25% (Week 1 Prep)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Career Summary -->
+                    <div class="card glass-card p-4">
+                        <h4 class="section-header"><i class="bi bi-chat-left-quote me-2"></i> Career Summary</h4>
+                        <p class="text-light mb-0" style="font-size: 0.95rem; line-height: 1.7; text-align: justify; font-style: italic;">
+                            "${escapeHtml(rep.career_summary || 'Your engineering profile has been evaluated against industry benchmarks.')}"
+                        </p>
+                    </div>
+                </div>
+            </div>
+            `;
+
+            // Populate Modal Checkboxes
+            const chkContainer = document.getElementById('simulator-checkboxes');
+            const allCandidateSkills = (skillGap.missing_skills || []).concat(skillGap.recommended_skills || []);
+            chkContainer.innerHTML = Array.from(new Set(allCandidateSkills)).map(s => `
+                <div class="form-check bg-dark border p-2 px-3 rounded d-inline-flex align-items-center gap-2" style="margin: 0; border-color: rgba(255,255,255,0.06) !important;">
+                    <input class="form-check-input sim-skill-checkbox" type="checkbox" value="${escapeHtml(s)}" id="chk-${s.replace(/ /g, '-')}">
+                    <label class="form-check-label text-white small" for="chk-${s.replace(/ /g, '-')}" style="cursor: pointer;">
+                        ${escapeHtml(s)}
+                    </label>
+                </div>
+            `).join('');
+
+            // Trigger Circle Animations
+            animateCircle("circle-overall", match.overall || 0);
+            animateCircle("circle-technical", match.technical_skills || 0);
+            animateCircle("circle-projects", match.projects || 0);
+            animateCircle("circle-education", match.education || 0);
+            animateCircle("circle-experience", match.experience || 0);
+
+            animateCircle("circle-programming", readiness.programming || 0);
+            animateCircle("circle-project", readiness.project || 0);
+            animateCircle("circle-communication", readiness.communication || 0);
+            animateCircle("circle-problem", readiness.problem_solving || 0);
+            animateCircle("circle-readiness-overall", readiness.overall || 0);
+
+            // Initialize Radar Chart
+            initRadarChart(match, readiness);
+        }
+
+        function animateCircle(elementId, score) {
+            const circle = document.getElementById(elementId);
+            if (!circle) return;
+            const radius = parseFloat(circle.getAttribute('r')) || 40;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (score / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function initRadarChart(match, readiness) {
+            const canvas = document.getElementById('insightsRadarChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            insightsChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Match Score', 'Technical Skills', 'Projects', 'Interview Readiness', 'Experience'],
+                    datasets: [{
+                        label: 'Candidate Competency',
+                        data: [
+                            match.overall || 0,
+                            match.technical_skills || 0,
+                            match.projects || 0,
+                            readiness.overall || 0,
+                            match.experience || 0
+                        ],
+                        fill: true,
+                        backgroundColor: 'rgba(20, 184, 166, 0.25)',
+                        borderColor: '#14b8a6',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#14b8a6',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#14b8a6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(255,255,255,0.12)' },
+                            grid: { color: 'rgba(255,255,255,0.12)' },
+                            pointLabels: { color: '#cbd5e1', font: { size: 9, family: 'Inter', weight: 'bold' } },
+                            ticks: { display: false },
+                            min: 0,
+                            max: 100
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function sortCompanies(order) {
+            const container = document.getElementById('companies-container');
+            if (!container) return;
+            const items = Array.from(container.getElementsByClassName('company-item'));
+            items.sort((a, b) => {
+                const scoreA = parseInt(a.getAttribute('data-score'));
+                const scoreB = parseInt(b.getAttribute('data-score'));
+                return order === 'asc' ? scoreA - scoreB : scoreB - scoreA;
+            });
+            items.forEach(item => container.appendChild(item));
+        }
+
+        async function regenerateQuestions() {
+            const btn = document.getElementById('btn-regen-questions');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Regenerating...';
+            btn.disabled = true;
+
+            try {
+                const res = await AIJobScreeningApi.regenerateQuestions(currentAppId);
+                if (res.ok && res.data) {
+                    const questions = res.data.questions || res.data;
+                    for (const [qtype, qlist] of Object.entries(questions)) {
+                        const listEl = document.getElementById('list-' + qtype);
+                        if (listEl && Array.isArray(qlist)) {
+                            listEl.innerHTML = qlist.map(q => `<li class="mb-2" style="font-size: 0.95rem; line-height: 1.6;">${escapeHtml(q)}</li>`).join('');
+                        }
+                    }
+                    showAlert('Interview questions regenerated!', 'success');
+                } else {
+                    showAlert(res.error || 'Failed to regenerate questions.', 'danger');
+                }
+            } catch (err) {
+                showAlert('Error: ' + err.message, 'danger');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function runSimulation() {
+            const checked = Array.from(document.querySelectorAll('.sim-skill-checkbox:checked')).map(cb => cb.value);
+            const typed = document.getElementById('sim-custom-skills').value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+            const allSim = Array.from(new Set([...checked, ...typed]));
+
+            if (allSim.length === 0) {
+                showAlert('Please select or enter at least one skill to simulate.', 'warning');
+                return;
+            }
+
+            try {
+                const res = await AIJobScreeningApi.simulateCareer(currentAppId, allSim);
+                if (res.ok && res.data) {
+                    const data = res.data.simulation || res.data;
+                    updateDashboardWithSimulation(data);
+                    showAlert('Skill simulation completed! Scores updated with live impact.', 'success');
+                } else {
+                    showAlert(res.error || 'Simulation failed.', 'danger');
+                }
+            } catch (err) {
+                showAlert('Simulation error: ' + err.message, 'danger');
+            }
+        }
+
+        function updateDashboardWithSimulation(data) {
+            const oldMatch = reportData.resume_match_score || {};
+            const newMatch = data.resume_match_score || {};
+            const oldReadiness = reportData.interview_readiness || {};
+            const newReadiness = data.interview_readiness || {};
+
+            // Circular SVGs Update
+            animateCircle("circle-overall", newMatch.overall);
+            animateCircle("circle-technical", newMatch.technical_skills);
+            animateCircle("circle-projects", newMatch.projects);
+
+            document.getElementById('score-overall').textContent = newMatch.overall + "%";
+            document.getElementById('score-technical').textContent = newMatch.technical_skills + "%";
+            document.getElementById('score-projects').textContent = newMatch.projects + "%";
+
+            setSimBadge('diff-overall', newMatch.overall - oldMatch.overall);
+            setSimBadge('diff-technical', newMatch.technical_skills - oldMatch.technical_skills);
+            setSimBadge('diff-projects', newMatch.projects - oldMatch.projects);
+
+            // Readiness
+            animateCircle("circle-programming", newReadiness.programming);
+            animateCircle("circle-project", newReadiness.project);
+            animateCircle("circle-problem", newReadiness.problem_solving);
+            animateCircle("circle-readiness-overall", newReadiness.overall);
+
+            document.getElementById('readiness-programming').textContent = newReadiness.programming + "%";
+            document.getElementById('readiness-project').textContent = newReadiness.project + "%";
+            document.getElementById('readiness-problem').textContent = newReadiness.problem_solving + "%";
+            document.getElementById('readiness-overall').textContent = newReadiness.overall + "%";
+
+            setSimBadge('diff-programming', newReadiness.programming - oldReadiness.programming);
+            setSimBadge('diff-project', newReadiness.project - oldReadiness.project);
+            setSimBadge('diff-problem', newReadiness.problem_solving - oldReadiness.problem_solving);
+            setSimBadge('diff-readiness-overall', newReadiness.overall - oldReadiness.overall);
+
+            // Company Compatibility
+            if (data.company_compatibility) {
+                data.company_compatibility.forEach(comp => {
+                    const compId = comp.company_name.replace(/ /g, '-');
+                    const scoreTxt = document.getElementById('comp-score-' + compId);
+                    const barFill = document.getElementById('comp-bar-' + compId);
+                    const itemEl = document.querySelector('[data-company="' + comp.company_name + '"]');
+
+                    if (itemEl && scoreTxt && barFill) {
+                        const oldScore = parseInt(itemEl.getAttribute('data-score') || 0);
+                        const diff = comp.compatibility_score - oldScore;
+                        scoreTxt.innerHTML = comp.compatibility_score + '% ' + (diff > 0 ? `<span class="badge sim-badge">+${diff}%</span>` : '');
+                        barFill.style.width = comp.compatibility_score + '%';
+                        itemEl.setAttribute('data-score', comp.compatibility_score);
+                    }
+                });
+                sortCompanies('desc');
+            }
+
+            // Radar Chart Update
+            if (insightsChart) {
+                insightsChart.data.datasets[0].data = [
+                    newMatch.overall,
+                    newMatch.technical_skills,
+                    newMatch.projects,
+                    newReadiness.overall,
+                    oldMatch.experience || 70
+                ];
+                insightsChart.update();
+            }
+
+            const lblMatch = document.getElementById('radar-lbl-match');
+            if (lblMatch) lblMatch.textContent = newMatch.overall + "%";
+            const lblTech = document.getElementById('radar-lbl-tech');
+            if (lblTech) lblTech.textContent = newMatch.technical_skills + "%";
+            const lblReadiness = document.getElementById('radar-lbl-readiness');
+            if (lblReadiness) lblReadiness.textContent = newReadiness.overall + "%";
+
+            // Update matched/missing skills badges
+            if (data.skill_gap) {
+                const matchedContainer = document.getElementById('matched-skills-container');
+                const missingContainer = document.getElementById('missing-skills-container');
+
+                if (matchedContainer && data.skill_gap.matched_skills) {
+                    matchedContainer.innerHTML = data.skill_gap.matched_skills.map(s => `<span class="badge bg-success text-dark px-3 py-2 font-poppins">${escapeHtml(s)}</span>`).join('');
+                }
+                if (missingContainer && data.skill_gap.missing_skills) {
+                    missingContainer.innerHTML = data.skill_gap.missing_skills.length > 0
+                        ? data.skill_gap.missing_skills.map(s => `<span class="badge bg-danger text-light px-3 py-2 font-poppins">${escapeHtml(s)}</span>`).join('')
+                        : '<span class="text-muted small">None! You match all required skills.</span>';
+                }
+            }
+        }
+
+        function setSimBadge(targetId, diff) {
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            el.innerHTML = diff > 0 ? `<span class="badge sim-badge">+${diff}% Sim</span>` : '';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

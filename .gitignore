@@ -6,3 +6,8 @@ app_py_log.json
 app_py_route.json
 step425.json
 *.db
+
+# Java build artifacts
+java-backend/bin/
+java-backend/out/
+*.class

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - AI Career Intelligence & Job Screening Platform</title>
+    <!-- Fonts & CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Unbounded:wght@400;700;800;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #171717;
+            --accent-color: #14b8a6;
+            --accent-hover: #0f766e;
+            --accent-alt: #2dd4bf;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --glass-bg: rgba(23, 23, 23, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(10, 10, 10, 0.88), rgba(23, 23, 23, 0.95)), url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        @media (min-width: 992px) {
+            .main-wrapper { margin-left: 280px; }
+        }
+        .font-outfit {
+            font-family: 'Outfit', sans-serif;
+        }
+        #alert-container:empty {
+            display: none;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .sidebar-link {
+            color: #94a3b8;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: #ffffff;
+            background: rgba(255,255,255,0.08);
+        }
+        .premium-logo {
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-size: 1.35rem;
+            background: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .premium-logo-alt {
+            color: #cbd5e1;
+            -webkit-text-fill-color: #cbd5e1;
+        }
+        .glass-card {
+            background: rgba(10, 10, 10, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+        }
+        .section-title {
+            color: var(--accent-color);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        .section-title i {
+            margin-right: 10px;
+        }
+        .feature-list li {
+            margin-bottom: 0.75rem;
+        }
+        .tech-badge {
+            background: rgba(20, 184, 166, 0.15);
+            color: var(--accent-color);
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-block;
+            margin: 4px;
+        }
+        .breadcrumb-item + .breadcrumb-item::before {
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex flex-column flex-lg-row min-vh-100">
+        <!-- Sidebar Containers -->
+        <div id="sidebar-container"></div>
+        <div id="mobile-nav-container"></div>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper flex-grow-1 d-flex flex-column">
+            <div id="alert-container" class="container"></div>
+
+            <div class="container-fluid py-4 px-3 px-md-4" style="max-width: 1200px;">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="index.html" style="color: var(--accent-color); text-decoration: none;"><i class="bi bi-house me-1"></i> Home</a></li>
+                        <li class="breadcrumb-item active text-muted" aria-current="page">About</li>
+                    </ol>
+                </nav>
+
+                <div class="text-center mb-5">
+                    <h1 class="font-outfit text-white fw-bold display-5 mb-2">About SemantiHire</h1>
+                    <p class="text-muted fs-5 mb-0">Empowering Technical Talent & Engineering Teams through Core Java AI Career Intelligence.</p>
+                </div>
+
+                <!-- Project Overview -->
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-12">
+                        <div class="glass-card">
+                            <h3 class="section-title"><i class="bi bi-info-square"></i> Project Overview</h3>
+                            <p>SemantiHire is a next-generation AI Career Intelligence Engine and Job Screening Platform. Powered completely by a lightweight, high-performance Core Java REST API architecture with zero external web server frameworks, the platform bridges the gap between ambitious engineers and top tech companies.</p>
+                            <p class="mb-0">From real-time semantic resume screening using Google Gemini AI to interactive upskilling simulations, personalized 4-week learning roadmaps, and custom interview questions, SemantiHire delivers transparency and merit-based talent matching.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mission & Vision -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="glass-card h-100">
+                            <h3 class="section-title"><i class="bi bi-bullseye"></i> Mission</h3>
+                            <p class="mb-0">To democratize technical hiring by providing an instant, objective, and transparent evaluation engine where candidates understand their exact skill gaps and companies shortlist elite talent in seconds without manual resume fatigue.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-card h-100">
+                            <h3 class="section-title"><i class="bi bi-eye"></i> Vision</h3>
+                            <p class="mb-0">A world where hiring decisions are based strictly on demonstrable engineering competencies, transparent career analytics, and actionable upskilling paths rather than opaque keyword filters.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Objectives & Key Features -->
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="glass-card h-100">
+                            <h3 class="section-title"><i class="bi bi-flag"></i> Platform Objectives</h3>
+                            <ul class="feature-list text-light mb-0">
+                                <li><strong>Ultra-Fast Screening:</strong> Multi-threaded Core Java REST engine with instant semantic evaluation.</li>
+                                <li><strong>10-Company Compatibility:</strong> Multi-factor scoring against industry leaders (Google, Meta, Amazon, Microsoft, and more).</li>
+                                <li><strong>Interactive What-If Simulation:</strong> Candidates can simulate newly acquired skills to observe live score improvements.</li>
+                                <li><strong>Zero-Framework Simplicity:</strong> Clean, portable Core Java backend with native SQLite JDBC.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="glass-card h-100">
+                            <h3 class="section-title"><i class="bi bi-star"></i> Core Capabilities</h3>
+                            <ul class="feature-list text-light mb-0">
+                                <li><strong>Gemini AI Intelligence:</strong> Natural language resume-to-job matching with contextual semantic understanding.</li>
+                                <li><strong>PDF Text Extraction:</strong> Pure Java stream decompression for reliable document parsing.</li>
+                                <li><strong>Custom Interview Questions:</strong> 15 tailored technical, coding challenge, and behavioral interview questions.</li>
+                                <li><strong>Role-Based Security:</strong> In-memory session management with RFC 7914 SCrypt password hashing.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technologies Used -->
+                <div class="glass-card mb-4">
+                    <h3 class="section-title"><i class="bi bi-code-slash"></i> Technology Architecture</h3>
+                    <p class="mb-3">SemantiHire is engineered with modern web standards and lightweight Core Java systems:</p>
+                    <div class="mb-3">
+                        <span class="tech-badge">Core Java (JDK 21)</span>
+                        <span class="tech-badge">Java Built-in HttpServer</span>
+                        <span class="tech-badge">SQLite JDBC</span>
+                        <span class="tech-badge">Google Gemini AI</span>
+                        <span class="tech-badge">HTML5 & Vanilla CSS</span>
+                        <span class="tech-badge">Modern JavaScript (ES6+)</span>
+                        <span class="tech-badge">Bootstrap 5</span>
+                        <span class="tech-badge">Chart.js</span>
+                    </div>
+                    <p class="text-muted small mb-0">100% independent from Python, Flask, and Spring Boot.</p>
+                </div>
+
+                <!-- Author & CTA -->
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="glass-card h-100 text-center">
+                            <h3 class="section-title justify-content-center"><i class="bi bi-person-badge"></i> Project Developer</h3>
+                            <h5 class="font-outfit text-white fw-bold mb-1">Mohammed Sherif</h5>
+                            <p class="text-info small mb-2">Computer Science Engineering Student</p>
+                            <p class="text-muted small mb-3">Architected and engineered the Core Java REST Backend, SQLite JDBC database layer, and Gemini AI integration.</p>
+                            <a href="https://github.com/sherif0786" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm px-3">
+                                <i class="bi bi-github me-1"></i> github.com/sherif0786
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-card h-100 d-flex flex-column justify-content-center text-center" style="background: rgba(20, 184, 166, 0.1); border-color: var(--accent-color);">
+                            <h3 class="font-outfit text-white mb-3">Ready to explore?</h3>
+                            <div>
+                                <a href="register.html" class="btn btn-primary px-4 me-2" style="background-color: var(--accent-color); border: none;">Get Started</a>
+                                <a href="companies.html" class="btn btn-outline-light px-4">Browse Companies</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer & Modals -->
+            <div id="footer-container"></div>
+            <div id="modals-container"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/api.js"></script>
+    <script src="/web/js/layout.js"></script>
+</body>
+</html>

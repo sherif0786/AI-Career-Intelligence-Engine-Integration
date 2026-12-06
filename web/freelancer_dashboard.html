@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freelancer Dashboard - SemantiHire</title>
+    <!-- Fonts & CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Unbounded:wght@400;700;800;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #171717;
+            --accent-color: #14b8a6;
+            --accent-hover: #0f766e;
+            --accent-alt: #2dd4bf;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --glass-bg: rgba(23, 23, 23, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(10, 10, 10, 0.85), rgba(23, 23, 23, 0.95)), url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        @media (min-width: 992px) {
+            .main-wrapper { margin-left: 280px; }
+        }
+        .sidebar-link {
+            color: #94a3b8;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: #ffffff;
+            background: rgba(255,255,255,0.08);
+        }
+        .premium-logo {
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            font-size: 1.35rem;
+            background: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .premium-logo-alt {
+            color: #cbd5e1;
+            -webkit-text-fill-color: #cbd5e1;
+        }
+        .company-card {
+            background: rgba(23, 23, 23, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .company-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5), 0 0 15px rgba(20, 184, 166, 0.2);
+            border-color: rgba(20, 184, 166, 0.5);
+        }
+        .company-title {
+            color: var(--accent-color);
+            font-family: 'Outfit', sans-serif;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex flex-column flex-lg-row min-vh-100">
+        <!-- Sidebar Containers -->
+        <div id="sidebar-container"></div>
+        <div id="mobile-nav-container"></div>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper flex-grow-1 d-flex flex-column">
+            <div id="alert-container" class="container pt-3"></div>
+
+            <div class="container py-4 fade-in">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="index.html" style="color: var(--accent-color);">Home</a></li>
+                        <li class="breadcrumb-item active text-muted" aria-current="page">Freelancer Dashboard</li>
+                    </ol>
+                </nav>
+
+                <h2 class="font-outfit text-white mb-4">Freelancer Dashboard</h2>
+
+                <!-- My Applications Section -->
+                <div class="mb-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="font-outfit text-white mb-0">My Applications</h4>
+                        <span id="appCountBadge" class="badge bg-secondary">0 Applications</span>
+                    </div>
+
+                    <div id="appsContainer">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-info" role="status"></div>
+                            <p class="text-muted small mt-2">Loading applications from Core Java API...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Available Roles Section -->
+                <h4 class="font-outfit text-white mb-3">Available Roles and Their Companies</h4>
+                <div id="jobsContainer" class="row g-4 mb-5">
+                    <div class="col-12 text-center py-4">
+                        <div class="spinner-border text-info" role="status"></div>
+                        <p class="text-muted small mt-2">Loading open roles...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer & Modals -->
+            <div id="footer-container"></div>
+            <div id="modals-container"></div>
+
+            <!-- Modal for Viewing Live Screening Details -->
+            <div class="modal fade" id="screeningDetailModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content bg-dark text-white border" style="border-color: rgba(255,255,255,0.15) !important;">
+                        <div class="modal-header border-secondary">
+                            <h5 class="modal-title font-outfit"><i class="bi bi-cpu me-2" style="color: var(--accent-color);"></i> AI Screening Evaluation</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" id="screeningDetailBody">
+                            <div class="text-center py-3"><div class="spinner-border text-info" role="status"></div></div>
+                        </div>
+                        <div class="modal-footer border-secondary">
+                            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/api.js"></script>
+    <script src="/web/js/layout.js"></script>
+    <script>
+        let appliedJobIds = new Set();
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            if (!protectRoute('freelancer')) return;
+            await loadDashboardData();
+        });
+
+        async function loadDashboardData() {
+            try {
+                // 1. Fetch User's Applications
+                const appsRes = await AIJobScreeningApi.getMyApplications();
+                const appsContainer = document.getElementById('appsContainer');
+                const badge = document.getElementById('appCountBadge');
+
+                if (appsRes.ok && appsRes.data && appsRes.data.applications) {
+                    const apps = appsRes.data.applications;
+                    badge.innerText = `${apps.length} Application${apps.length === 1 ? '' : 's'}`;
+                    apps.forEach(a => appliedJobIds.add(a.job_id));
+
+                    if (apps.length > 0) {
+                        let html = `
+                        <div class="table-responsive rounded shadow-sm" style="border: 1px solid var(--glass-border);">
+                            <table class="table table-dark table-hover mb-0" style="background: var(--glass-bg);">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid var(--glass-border);">
+                                        <th class="font-outfit text-light">Job Title</th>
+                                        <th class="font-outfit text-light">Company</th>
+                                        <th class="font-outfit text-light">AI Screening Status</th>
+                                        <th class="font-outfit text-light">Date Applied</th>
+                                        <th class="font-outfit text-light">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+                        apps.forEach(app => {
+                            let statusBadge = '<span class="badge bg-secondary">' + escapeHtml(app.status) + '</span>';
+                            if (app.status === 'Shortlisted') {
+                                statusBadge = '<span class="badge bg-warning text-dark" style="box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);">Shortlisted for Review</span>';
+                            } else if (app.status === 'Applied') {
+                                statusBadge = '<span class="badge bg-info text-dark">Applied / Under Review</span>';
+                            } else if (app.status === 'Application Rejected') {
+                                statusBadge = '<span class="badge bg-danger">Not Shortlisted</span>';
+                            }
+
+                            const dateStr = app.created_at ? app.created_at.split(' ')[0] : 'N/A';
+
+                            html += `
+                                <tr>
+                                    <td class="text-white">${escapeHtml(app.job_title)}</td>
+                                    <td class="text-light">${escapeHtml(app.company_name)}</td>
+                                    <td>${statusBadge}</td>
+                                    <td class="text-light">${escapeHtml(dateStr)}</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="career_report.html?application_id=${app.id}" class="btn btn-sm btn-outline-light" style="font-size: 0.85rem; border-color: rgba(20, 184, 166, 0.4); color: var(--accent-color) !important; background: transparent;">
+                                                <i class="bi bi-graph-up-arrow me-1"></i> Career Report
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-info" onclick="viewScreeningDetails(${app.id})" style="font-size: 0.85rem;" title="View AI Evaluation from Core Java Engine">
+                                                <i class="bi bi-shield-check me-1"></i> AI Result
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                        html += `</tbody></table></div>`;
+                        appsContainer.innerHTML = html;
+                    } else {
+                        appsContainer.innerHTML = `
+                            <div class="card p-4 text-center">
+                                <p class="text-light mb-0">You haven't applied to any roles yet. Explore the open roles below!</p>
+                            </div>
+                        `;
+                    }
+                } else {
+                    appsContainer.innerHTML = `<div class="alert alert-danger">${appsRes.error || 'Failed to load applications.'}</div>`;
+                }
+
+                // 2. Fetch Available Roles
+                const jobsRes = await AIJobScreeningApi.getJobs();
+                const jobsContainer = document.getElementById('jobsContainer');
+
+                if (jobsRes.ok && jobsRes.data && jobsRes.data.jobs) {
+                    const jobs = jobsRes.data.jobs;
+                    if (jobs.length > 0) {
+                        let jobsHtml = '';
+                        jobs.forEach(job => {
+                            const isApplied = appliedJobIds.has(job.id);
+                            jobsHtml += `
+                            <div class="col-md-6 col-lg-4">
+                                <div class="company-card p-4 h-100 d-flex flex-column">
+                                    <h5 class="company-title mb-2">${escapeHtml(job.title)}</h5>
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                                        <span class="badge bg-dark border text-muted px-2 py-1"><i class="bi bi-building me-1"></i> ${escapeHtml(job.company_name)}</span>
+                                        <span class="badge bg-dark border text-muted px-2 py-1"><i class="bi bi-briefcase me-1"></i> ${escapeHtml(job.experience || 'Any Exp')}</span>
+                                        <span class="badge bg-dark border text-muted px-2 py-1"><i class="bi bi-currency-dollar me-1"></i> ${escapeHtml(job.budget || 'Negotiable')}</span>
+                                    </div>
+                                    
+                                    <div class="mb-3 text-light flex-grow-1" style="font-size: 0.95rem;">
+                                        ${job.description || ''}
+                                    </div>
+                                    
+                                    <div class="mt-auto pt-3 border-top" style="border-color: rgba(255,255,255,0.1) !important;">
+                                        ${isApplied
+                                            ? '<button class="btn btn-outline-secondary w-100" disabled><i class="bi bi-check-circle me-1"></i> Already Applied</button>'
+                                            : `<a href="apply_job.html?job_id=${job.id}" class="btn btn-primary w-100" style="background-color: var(--accent-color); border: none;">Apply Now &rarr;</a>`
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+                        });
+                        jobsContainer.innerHTML = jobsHtml;
+                    } else {
+                        jobsContainer.innerHTML = '<div class="col-12 text-center text-muted">No open roles available right now.</div>';
+                    }
+                } else {
+                    jobsContainer.innerHTML = `<div class="col-12"><div class="alert alert-danger">${jobsRes.error || 'Failed to load jobs.'}</div></div>`;
+                }
+
+            } catch (err) {
+                showAlert('Error loading dashboard: ' + err.message, 'danger');
+            }
+        }
+
+        function viewScreeningDetails(applicationId) {
+            const modalEl = document.getElementById('screeningDetailModal');
+            const modal = new bootstrap.Modal(modalEl);
+            const body = document.getElementById('screeningDetailBody');
+            body.innerHTML = '<div class="text-center py-3"><div class="spinner-border text-info" role="status"></div><p class="text-muted small mt-2">Connecting to Core Java REST Server...</p></div>';
+            modal.show();
+
+            const user = AIJobScreeningApi.getUser();
+            const userId = user ? user.id : null;
+
+            AIJobScreeningApi.getScreeningResult(applicationId, userId).then(res => {
+                if (res.ok && res.data) {
+                    const d = res.data;
+                    const isShort = d.screening_status === 'Shortlisted';
+                    const badge = isShort ? '<span class="badge bg-warning text-dark">Shortlisted</span>' : '<span class="badge bg-danger">Not Shortlisted</span>';
+                    body.innerHTML = `
+                        <div class="mb-3">
+                            <h6 class="font-outfit text-white mb-1">${escapeHtml(d.job_title)} <span class="text-muted">(${escapeHtml(d.company_name)})</span></h6>
+                            <p class="small text-muted mb-2">Applicant: ${escapeHtml(d.candidate_name)}</p>
+                            <div class="mb-3">${badge}</div>
+                        </div>
+                        <div class="p-3 rounded" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                            <strong class="small text-light d-block mb-1">AI Screening Feedback / Rationale:</strong>
+                            <p class="small mb-0" style="color: #cbd5e1; line-height: 1.5;">${escapeHtml(d.ai_feedback || 'No feedback available.')}</p>
+                        </div>
+                        <small class="text-muted mt-3 d-block">Source: Core Java REST API (<code>/api/screening/result/${applicationId}</code>)</small>
+                    `;
+                } else {
+                    body.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(res.error || 'Failed to fetch evaluation.')}</div>`;
+                }
+            }).catch(err => {
+                body.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(err.message)}</div>`;
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
